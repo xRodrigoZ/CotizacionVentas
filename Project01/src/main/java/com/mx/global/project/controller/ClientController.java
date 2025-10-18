@@ -1,7 +1,4 @@
 package com.mx.global.project.controller;
-
-import static com.lowagie.text.pdf.PdfName.T;
-import static com.lowagie.text.pdf.PdfPKCS7.X509Name.T;
 import com.mx.global.project.dto.ClientDto;
 import com.mx.global.project.service.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,8 +24,7 @@ public class ClientController {
         try {
             return clientService.createClient(clientDto);
         } catch (Exception e) {
-            return (ResponseEntity<ClientDto>) ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                  ;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
@@ -37,8 +33,7 @@ public class ClientController {
         try {
             return clientService.updateClient(clave, clientDto);
         } catch (Exception e) {
-            return (ResponseEntity<ClientDto>) ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                   ;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
@@ -47,7 +42,7 @@ public class ClientController {
         try {
             return clientService.getClientByClave(clave);
         } catch (Exception e) {
-            return (ResponseEntity<ClientDto>) ResponseEntity.status(HttpStatus.NOT_FOUND);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
 
@@ -56,7 +51,7 @@ public class ClientController {
         try {
             return clientService.getAllClients();
         } catch (Exception e) {
-            return (ResponseEntity<List<ClientDto>>) ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
@@ -65,7 +60,7 @@ public class ClientController {
         try {
             return clientService.deleteClient(clave);
         } catch (Exception e) {
-            return (ResponseEntity<Void>) ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 }

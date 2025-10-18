@@ -24,8 +24,7 @@ public class JwtUtil {
 
     @PostConstruct
     public void init() {
-        // Convertimos la cadena a base64 si no lo está
-        byte[] keyBytes = SECRET_KEY_STRING.getBytes();
+        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY_STRING);
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
