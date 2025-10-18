@@ -21,15 +21,15 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf().disable()
-            .authorizeHttpRequests()
-            .requestMatchers("/api/usuarios/login").permitAll()
-            .requestMatchers("/api/articulos").permitAll()
-             .requestMatchers("/api/pdf/inventario").permitAll()
-             .requestMatchers("/api/pdf/venta").permitAll()
-
-            .anyRequest().authenticated()
-            .and()
+        http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/usuarios/login").permitAll()
+                .requestMatchers("/api/articulos").permitAll()
+                .requestMatchers("/api/pdf/inventario").permitAll()
+                .requestMatchers("/api/pdf/venta").permitAll()
+                .anyRequest().authenticated()
+            )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
