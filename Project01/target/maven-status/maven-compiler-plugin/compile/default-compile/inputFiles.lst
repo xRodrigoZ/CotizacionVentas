@@ -1,0 +1,11 @@
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/repository/ClientRepository.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/controller/ClientController.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/mapper/ClientMapper.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/dto/ClientDto.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/security/SecurityConfig.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/service/ClientService.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/entity/Client.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/security/JwtUtil.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/security/JwtFilter.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/project/service/ClientServiceImpl.java
+/home/rodrigo/Documentos/Rodrigo/Project01/Project01/src/main/java/com/mx/global/Aplicacion.java

@@ -1,0 +1,14 @@
+com/mx/global/project/entity/Client$ClientBuilder.class
+com/mx/global/project/security/SecurityConfig.class
+com/mx/global/project/repository/ClientRepository.class
+com/mx/global/project/controller/ClientController.class
+com/mx/global/project/security/JwtFilter.class
+com/mx/global/project/mapper/ClientMapperImpl.class
+com/mx/global/project/service/ClientService.class
+com/mx/global/project/mapper/ClientMapper.class
+com/mx/global/project/service/ClientServiceImpl.class
+com/mx/global/Aplicacion$1.class
+com/mx/global/project/security/JwtUtil.class
+com/mx/global/project/entity/Client.class
+com/mx/global/project/dto/ClientDto.class
+com/mx/global/Aplicacion.class
