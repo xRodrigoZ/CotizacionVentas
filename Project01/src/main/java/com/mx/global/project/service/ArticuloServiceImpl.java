@@ -111,7 +111,7 @@ public class ArticuloServiceImpl implements ArticuloService {
         existing.setDisponiblePubl(dto.getDisponiblePubl());
         existing.setCveCateMl(dto.getCveCateMl());
         existing.setLastUpdateMl(dto.getLastUpdateMl());
-        existing.setFCreaMl(dto.getFCreaMl());
+        existing.setfCreaMl(dto.getfCreaMl());
         existing.setImagenMl(dto.getImagenMl());
         existing.setEnCatalogo(dto.getEnCatalogo());
         existing.setIdCatalogo(dto.getIdCatalogo());

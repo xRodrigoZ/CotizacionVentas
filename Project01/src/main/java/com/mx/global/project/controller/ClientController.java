@@ -45,8 +45,8 @@ public class ClientController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
-
-    @GetMapping
+    
+    @GetMapping("/todos")
     public ResponseEntity<List<ClientDto>> getAllClients() {
         try {
             return clientService.getAllClients();

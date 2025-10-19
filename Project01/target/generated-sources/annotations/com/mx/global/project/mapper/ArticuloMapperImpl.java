@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-19T13:18:35-0600",
+    date = "2025-10-19T15:13:54-0600",
     comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Ubuntu)"
 )
 @Component
@@ -62,7 +62,6 @@ public class ArticuloMapperImpl implements ArticuloMapper {
         articuloDto.setCveImagen( articulo.getCveImagen() );
         articuloDto.setBlkCstArt( articulo.getBlkCstArt() );
         articuloDto.setStatus( articulo.getStatus() );
-        articuloDto.setAplManIeps( articulo.getAplManIeps() );
         articuloDto.setAplManImp( articulo.getAplManImp() );
         articuloDto.setCuotaIeps( articulo.getCuotaIeps() );
         articuloDto.setUuid( articulo.getUuid() );
@@ -84,6 +83,7 @@ public class ArticuloMapperImpl implements ArticuloMapper {
         articuloDto.setDisponiblePubl( articulo.getDisponiblePubl() );
         articuloDto.setCveCateMl( articulo.getCveCateMl() );
         articuloDto.setLastUpdateMl( articulo.getLastUpdateMl() );
+        articuloDto.setfCreaMl( articulo.getfCreaMl() );
         articuloDto.setImagenMl( articulo.getImagenMl() );
         articuloDto.setEnCatalogo( articulo.getEnCatalogo() );
         articuloDto.setIdCatalogo( articulo.getIdCatalogo() );
@@ -93,6 +93,7 @@ public class ArticuloMapperImpl implements ArticuloMapper {
         articuloDto.setUniAduana( articulo.getUniAduana() );
         articuloDto.setFacUnidCce( articulo.getFacUnidCce() );
         articuloDto.setDescEspecifica( articulo.getDescEspecifica() );
+        articuloDto.setAplManIeps( articulo.getAplManIeps() );
 
         return articuloDto;
     }
@@ -168,6 +169,7 @@ public class ArticuloMapperImpl implements ArticuloMapper {
         articulo.disponiblePubl( articuloDto.getDisponiblePubl() );
         articulo.cveCateMl( articuloDto.getCveCateMl() );
         articulo.lastUpdateMl( articuloDto.getLastUpdateMl() );
+        articulo.fCreaMl( articuloDto.getfCreaMl() );
         articulo.imagenMl( articuloDto.getImagenMl() );
         articulo.enCatalogo( articuloDto.getEnCatalogo() );
         articulo.idCatalogo( articuloDto.getIdCatalogo() );

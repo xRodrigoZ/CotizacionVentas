@@ -6,11 +6,11 @@ import javax.persistence.Table;
 import javax.persistence.Column;
 import javax.persistence.Id;
 import javax.persistence.Lob;
+import javax.validation.constraints.Size;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-
 
 @Entity
 @Table(name = "INVE01")
@@ -78,11 +78,9 @@ public class Articulo {
     @Column(name = "ULT_COSTO")
     private Double ultCosto;
 
-    // El esquema reporta TIPO_ELE como INTEGER; renombrado a CVE_OBS según indicación
     @Column(name = "CVE_OBS")
     private Integer cveObs;
 
-    // El segundo TIPO_ELE es VARCHAR(1)
     @Column(name = "TIPO_ELE", length = 1)
     private String tipoEle;
 
@@ -147,7 +145,7 @@ public class Articulo {
     private String status;
 
     @Column(name = "APL_MAN_IEPS")
-    private Integer aplManIeps;
+    private String aplManIeps;
 
     @Column(name = "APL_MAN_IMP")
     private Integer aplManImp;
@@ -573,11 +571,11 @@ public class Articulo {
         this.status = status;
     }
 
-    public Integer getAplManIeps() {
+    public String getAplManIeps() {
         return aplManIeps;
     }
 
-    public void setAplManIeps(Integer aplManIeps) {
+    public void setAplManIeps(String aplManIeps) {
         this.aplManIeps = aplManIeps;
     }
 
@@ -753,7 +751,7 @@ public class Articulo {
         return fCreaMl;
     }
 
-    public void setFCreaMl(LocalDateTime fCreaMl) {
+    public void setfCreaMl(LocalDateTime fCreaMl) {
         this.fCreaMl = fCreaMl;
     }
 
@@ -828,7 +826,5 @@ public class Articulo {
     public void setDescEspecifica(String descEspecifica) {
         this.descEspecifica = descEspecifica;
     }
-    
-    
     
 }

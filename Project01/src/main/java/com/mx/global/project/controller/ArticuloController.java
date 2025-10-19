@@ -47,7 +47,7 @@ public class ArticuloController {
         }
     }
 
-    @GetMapping
+    @GetMapping("/todos")
     public ResponseEntity<List<ArticuloDto>> getAll() {
         try {
             return service.getAllArticulos();

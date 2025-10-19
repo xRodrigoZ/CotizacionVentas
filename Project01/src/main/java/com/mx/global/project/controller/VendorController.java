@@ -10,7 +10,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 
 @RestController
-@RequestMapping("/api/vendor")
+@RequestMapping("/api/vendedor")
 public class VendorController {
 
     private final VendorService vendorService;
@@ -47,7 +47,7 @@ public class VendorController {
         }
     }
 
-    @GetMapping
+    @GetMapping("/todos")
     public ResponseEntity<List<VendorDto>> getAllVendors() {
         try {
             return vendorService.getAllVendors();

@@ -23,7 +23,10 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                .antMatchers("/api/client").permitAll()
+                .antMatchers("/api/client/todos").permitAll()
+                .antMatchers("/api/vendedor/todos").permitAll()
+                .antMatchers("/api/articulos/todos").permitAll()
+
                 .antMatchers("/api/").permitAll()
                 .anyRequest().authenticated()
                 .and()

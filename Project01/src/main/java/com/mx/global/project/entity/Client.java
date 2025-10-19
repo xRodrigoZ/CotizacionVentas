@@ -1,13 +1,9 @@
 package com.mx.global.project.entity;
 
-import javax.persistence.Entity;
-import javax.persistence.Table;
-import javax.persistence.Column;
-import javax.persistence.Id;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import javax.persistence.*;
+import lombok.*;
+import javax.validation.constraints.*;
+import java.sql.Timestamp;
 
 @Entity
 @Table(name = "CLIE01")
@@ -18,295 +14,290 @@ import lombok.Builder;
 public class Client {
 
     @Id
-    @Column(name = "CLAVE", length = 50, nullable = false)
+    @Column(name = "CLAVE", length = 10, nullable = false)
     private String clave;
 
-    @Column(name = "STATUS", length = 20, nullable = false)
+    @Column(name = "STATUS", length = 1, nullable = false)
     private String status;
 
-    @Column(name = "NOMBRE", length = 100, nullable = false)
+    @Column(name = "NOMBRE", length = 254)
     private String nombre;
 
-    @Column(name = "RFC", length = 13, nullable = false)
-    private String RFC;
+    @Column(name = "RFC", length = 15)
+    private String rfc;
 
-    @Column(name = "CALLE", length = 150, nullable = true)
+    @Column(name = "CALLE", length = 80)
     private String calle;
 
-    @Column(name = "NUMINT", length = 20, nullable = true)
-    private String numInterior;
+    @Column(name = "NUMINT", length = 15)
+    private String numInt;
 
-    @Column(name = "NUMEXT", length = 20, nullable = true)
-    private String numExterior;
+    @Column(name = "NUMEXT", length = 15)
+    private String numExt;
 
-    @Column(name = "CRUZAMIENTOS", length = 100, nullable = true)
-    private String cruzamiento1;
+    @Column(name = "CRUZAMIENTOS", length = 40)
+    private String cruzamientos;
 
-    @Column(name = "CRUZAMIENTOS2", length = 100, nullable = true)
-    private String cruzamiento2;
+    @Column(name = "CRUZAMIENTOS2", length = 40)
+    private String cruzamientos2;
 
-    @Column(name = "COLONIA", length = 100, nullable = true)
+    @Column(name = "COLONIA", length = 50)
     private String colonia;
 
-    @Column(name = "CODIGO", length = 10, nullable = true)
+    @Column(name = "CODIGO", length = 5)
     private String codigo;
 
-    @Column(name = "LOCALIDAD", length = 100, nullable = true)
+    @Column(name = "LOCALIDAD", length = 50)
     private String localidad;
 
-    @Column(name = "MUNICIPIO", length = 100, nullable = true)
+    @Column(name = "MUNICIPIO", length = 50)
     private String municipio;
 
-    @Column(name = "ESTADO", length = 100, nullable = true)
+    @Column(name = "ESTADO", length = 50)
     private String estado;
 
-    @Column(name = "PAIS", length = 50, nullable = true)
+    @Column(name = "PAIS", length = 50)
     private String pais;
 
-    @Column(name = "NACIONALIDAD", length = 50, nullable = true)
+    @Column(name = "NACIONALIDAD", length = 40)
     private String nacionalidad;
 
-    @Column(name = "REFERDIR", length = 150, nullable = true)
-    private String referdir;
+    @Column(name = "REFERDIR", length = 255)
+    private String referDir;
 
-    @Column(name = "TELEFONO", length = 15, nullable = true)
+    @Column(name = "TELEFONO", length = 25)
     private String telefono;
 
-    @Column(name = "CLASIFIC", length = 50, nullable = true)
-    private String clasificacion;
+    @Column(name = "CLASIFIC", length = 5)
+    private String clasific;
 
-    @Column(name = "FAX", length = 20, nullable = true)
+    @Column(name = "FAX", length = 25)
     private String fax;
 
-    @Column(name = "PAG_WEB", length = 100, nullable = true)
-    private String paginaWeb;
+    @Column(name = "PAG_WEB", length = 60)
+    private String pagWeb;
 
-    @Column(name = "CURP", length = 18, nullable = true)
-    private String CURP;
+    @Column(name = "CURP", length = 18)
+    private String curp;
 
-    @Column(name = "CVE_ZONA", length = 10, nullable = true)
+    @Column(name = "CVE_ZONA", length = 6)
     private String cveZona;
 
-    @Column(name = "IMPRIR", length = 10, nullable = true)
+    @Column(name = "IMPRIR", length = 1)
     private String imprimir;
 
-    @Column(name = "MAIL", length = 100, nullable = true)
+    @Column(name = "MAIL", length = 1)
     private String mail;
 
-    @Column(name = "NIVELSEC", length = 50, nullable = true)
-    private String nivelSec;
+    @Column(name = "NIVELSEC")
+    private Integer nivelSec;
 
-    @Column(name = "ENVIOSILEN", nullable = true)
-    private Boolean envioSilencio;
+    @Column(name = "ENVIOSILEN", length = 1)
+    private String envioSilen;
 
-    @Column(name = "EMAILPRED", length = 100, nullable = true)
+    @Column(name = "EMAILPRED", length = 512)
     private String emailPred;
 
-    @Column(name = "DIAREV", length = 10, nullable = true)
+    @Column(name = "DIAREV", length = 2)
     private String diaRev;
 
-    @Column(name = "DIAPAGO", length = 10, nullable = true)
+    @Column(name = "DIAPAGO", length = 2)
     private String diaPago;
 
-    @Column(name = "CON_CREDITO", nullable = true)
-    private Boolean conCredito;
+    @Column(name = "CON_CREDITO", length = 1)
+    private String conCredito;
 
-    @Column(name = "DIASCRED", nullable = true)
-    private Integer diasCredito;
+    @Column(name = "DIASCRED")
+    private Integer diasCred;
 
-    @Column(name = "LIMCRED", nullable = true)
-    private Double limCredito;
+    @Column(name = "LIMCRED")
+    private Double limCred;
 
-    @Column(name = "SALDO", nullable = true)
+    @Column(name = "SALDO")
     private Double saldo;
 
-    @Column(name = "LISTA_PREC", nullable = true)
-    private Double listaPrecio;
+    @Column(name = "LISTA_PREC")
+    private Integer listaPrec;
 
-    @Column(name = "CVE_BITA", length = 50, nullable = true)
-    private String cveBita;
+    @Column(name = "CVE_BITA")
+    private Integer cveBita;
 
-    @Column(name = "ULT_PAGOD", length = 20, nullable = true)
+    @Column(name = "ULT_PAGOD", length = 20)
     private String ultPagoD;
 
-    @Column(name = "ULT_PAGOM", length = 20, nullable = true)
-    private String ultPagoM;
+    @Column(name = "ULT_PAGOM")
+    private Double ultPagoM;
 
-    @Column(name = "ULT_PAGOF", length = 20, nullable = true)
-    private String ultPagoF;
+    @Column(name = "ULT_PAGOF")
+    private Timestamp ultPagoF;
 
-    @Column(name = "DESCUENTO", nullable = true)
+    @Column(name = "DESCUENTO")
     private Double descuento;
 
-    @Column(name = "ULT_VENTAD", length = 20, nullable = true)
+    @Column(name = "ULT_VENTAD", length = 20)
     private String ultVentaD;
 
-    @Column(name = "ULT_COMPM", length = 20, nullable = true)
-    private String ultCompM;
+    @Column(name = "ULT_COMPM")
+    private Double ultCompM;
 
-    @Column(name = "FCH_ULTCOM", nullable = true)
-    private String fchUltComp;
+    @Column(name = "FCH_ULTCOM")
+    private Timestamp fchUltCom;
 
-    @Column(name = "VENTAS", nullable = true)
+    @Column(name = "VENTAS")
     private Double ventas;
 
-    @Column(name = "CVE_VEND", length = 50, nullable = true)
-    private String cveVendedor;
+    @Column(name = "CVE_VEND", length = 5)
+    private String cveVend;
 
-    @Column(name = "CVE_OBS", length = 50, nullable = true)
-    private String cveObservacion;
+    @Column(name = "CVE_OBS")
+    private Integer cveObs;
 
-    @Column(name = "TIPO_EMPRESA", length = 50, nullable = true)
+    @Column(name = "TIPO_EMPRESA", length = 1)
     private String tipoEmpresa;
 
-    @Column(name = "MATRIZ", length = 50, nullable = true)
+    @Column(name = "MATRIZ", length = 10)
     private String matriz;
 
-    @Column(name = "PROSPECTO", length = 50, nullable = true)
+    @Column(name = "PROSPECTO", length = 1)
     private String prospecto;
 
-    // Dirección de envío
-    @Column(name = "CALLE_ENVIO", length = 150, nullable = true)
+    @Column(name = "CALLE_ENVIO", length = 80)
     private String calleEnvio;
 
-    @Column(name = "NUMINT_ENVIO", length = 20, nullable = true)
+    @Column(name = "NUMINT_ENVIO", length = 15)
     private String numIntEnvio;
 
-    @Column(name = "NUMEXT_ENVIO", length = 20, nullable = true)
+    @Column(name = "NUMEXT_ENVIO", length = 15)
     private String numExtEnvio;
 
-    @Column(name = "CRUZAMIENTOS_ENVIO", length = 100, nullable = true)
-    private String cruzamientoEnvio1;
+    @Column(name = "CRUZAMIENTOS_ENVIO", length = 40)
+    private String cruzamientosEnvio;
 
-    @Column(name = "CRUZAMIENTOS_ENVIO2", length = 100, nullable = true)
-    private String cruzamientoEnvio2;
+    @Column(name = "CRUZAMIENTOS_ENVIO2", length = 40)
+    private String cruzamientosEnvio2;
 
-    @Column(name = "COLONIA_ENVIO", length = 100, nullable = true)
+    @Column(name = "COLONIA_ENVIO", length = 50)
     private String coloniaEnvio;
 
-    @Column(name = "LOCALIDAD_ENVIO", length = 100, nullable = true)
+    @Column(name = "LOCALIDAD_ENVIO", length = 50)
     private String localidadEnvio;
 
-    @Column(name = "MUNICIPIO_ENVIO", length = 100, nullable = true)
+    @Column(name = "MUNICIPIO_ENVIO", length = 50)
     private String municipioEnvio;
 
-    @Column(name = "ESTADO_ENVIO", length = 100, nullable = true)
+    @Column(name = "ESTADO_ENVIO", length = 50)
     private String estadoEnvio;
 
-    @Column(name = "PAIS_ENVIO", length = 50, nullable = true)
+    @Column(name = "PAIS_ENVIO", length = 50)
     private String paisEnvio;
 
-    @Column(name = "CODIGO_ENVIO", length = 10, nullable = true)
+    @Column(name = "CODIGO_ENVIO", length = 5)
     private String codigoEnvio;
 
-    @Column(name = "CVE_ZONA_ENVIO", length = 10, nullable = true)
+    @Column(name = "CVE_ZONA_ENVIO", length = 6)
     private String cveZonaEnvio;
 
-    @Column(name = "REFERENCIA_ENVIO", length = 100, nullable = true)
+    @Column(name = "REFERENCIA_ENVIO", length = 255)
     private String referenciaEnvio;
 
-    @Column(name = "CUENTA_CONTABLE", length = 50, nullable = true)
+    @Column(name = "CUENTA_CONTABLE", length = 28)
     private String cuentaContable;
 
-    // Addendas
-    @Column(name = "ADDENDAF", length = 100, nullable = true)
+    @Column(name = "ADDENDAF", length = 255)
     private String addendaF;
 
-    @Column(name = "ADDENDAD", length = 100, nullable = true)
+    @Column(name = "ADDENDAD", length = 255)
     private String addendaD;
 
-    @Column(name = "NAMESPACE", length = 50, nullable = true)
+    @Column(name = "NAMESPACE", length = 255)
     private String namespace;
 
-    // Método de pago
-    @Column(name = "METODODEPAGO", length = 50, nullable = true)
+    @Column(name = "METODODEPAGO", length = 255)
     private String metodoDePago;
 
-    @Column(name = "NUMCTAPAGO", length = 50, nullable = true)
+    @Column(name = "NUMCTAPAGO", length = 255)
     private String numCtaPago;
 
-    @Column(name = "MODELO", length = 50, nullable = true)
+    @Column(name = "MODELO", length = 255)
     private String modelo;
 
-    // Descuentos de impuestos
-    @Column(name = "DES_IMPU1", nullable = true)
-    private Double desImpu1;
+    @Column(name = "DES_IMPU1", length = 1)
+    private String desImpu1;
 
-    @Column(name = "DES_IMPU2", nullable = true)
-    private Double desImpu2;
+    @Column(name = "DES_IMPU2", length = 1)
+    private String desImpu2;
 
-    @Column(name = "DES_IMPU3", nullable = true)
-    private Double desImpu3;
+    @Column(name = "DES_IMPU3", length = 1)
+    private String desImpu3;
 
-    @Column(name = "DES_IMPU4", nullable = true)
-    private Double desImpu4;
+    @Column(name = "DES_IMPU4", length = 1)
+    private String desImpu4;
 
-    @Column(name = "DES_IMPU5", nullable = true)
-    private Double desImpu5;
+    @Column(name = "DES_IMPU5", length = 1)
+    private String desImpu5;
 
-    @Column(name = "DES_IMPU6", nullable = true)
-    private Double desImpu6;
+    @Column(name = "DES_IMPU6", length = 1)
+    private String desImpu6;
 
-    @Column(name = "DES_IMPU7", nullable = true)
-    private Double desImpu7;
+    @Column(name = "DES_IMPU7", length = 1)
+    private String desImpu7;
 
-    @Column(name = "DES_IMPU8", nullable = true)
-    private Double desImpu8;
+    @Column(name = "DES_IMPU8", length = 1)
+    private String desImpu8;
 
-    @Column(name = "DES_PER", nullable = true)
-    private Double desPer;
+    @Column(name = "DES_PER", length = 1)
+    private String desPer;
 
-    // Ubicación geográfica
-    @Column(name = "LAT_GENERAL", nullable = true)
+    @Column(name = "LAT_GENERAL")
     private Double latGeneral;
 
-    @Column(name = "LON_GENERAL", nullable = true)
+    @Column(name = "LON_GENERAL")
     private Double lonGeneral;
 
-    @Column(name = "LAT_ENVIO", nullable = true)
+    @Column(name = "LAT_ENVIO")
     private Double latEnvio;
 
-    @Column(name = "LON_ENVIO", nullable = true)
+    @Column(name = "LON_ENVIO")
     private Double lonEnvio;
 
-    // Información adicional de registro fiscal y pagos
-    @Column(name = "UUID", length = 36, nullable = true)
+    @Column(name = "UUID", length = 50)
     private String uuid;
 
-    @Column(name = "VERSION_SINC", length = 10, nullable = true)
-    private String versionSinc;
+    @Column(name = "VERSION_SINC")
+    private Timestamp versionSinc;
 
-    @Column(name = "USO_CFDI", length = 10, nullable = true)
-    private String usoCFDI;
+    @Column(name = "USO_CFDI", length = 5)
+    private String usoCfdi;
 
-    @Column(name = "CVE_PAIS_SAT", length = 3, nullable = true)
+    @Column(name = "CVE_PAIS_SAT", length = 5)
     private String cvePaisSat;
 
-    @Column(name = "NUMIDREGFISCAL", length = 50, nullable = true)
+    @Column(name = "NUMIDREGFISCAL", length = 128)
     private String numIdRegFiscal;
 
-    @Column(name = "FORMADEPAGOSAT", length = 50, nullable = true)
+    @Column(name = "FORMADEPAGOSAT", length = 5)
     private String formaDePagoSat;
 
-    @Column(name = "ADDENDAG", length = 100, nullable = true)
+    @Column(name = "ADDENDAG", length = 255)
     private String addendaG;
 
-    @Column(name = "ADDENDAE", length = 100, nullable = true)
+    @Column(name = "ADDENDAE", length = 255)
     private String addendaE;
 
-    @Column(name = "ADDENDAT", length = 100, nullable = true)
+    @Column(name = "ADDENDAT", length = 255)
     private String addendaT;
 
-    @Column(name = "UBICACION_R", length = 100, nullable = true)
-    private String ubicacionR;
+    @Lob
+    @Column(name = "UBICACION_R")
+    private byte[] ubicacionR;
 
-    @Column(name = "REG_FISC", length = 100, nullable = true)
+    @Column(name = "REG_FISC", length = 4)
     private String regFiscal;
 
-    @Column(name = "VAL_RFC", length = 100, nullable = true)
-    private String valRFC;
+    @Column(name = "VAL_RFC")
+    private Integer valRfc;
 
-    @Column(name = "NOMBRECOMERCIAL", length = 100, nullable = true)
+    @Column(name = "NOMBRECOMERCIAL", length = 254)
     private String nombreComercial;
 
     public String getClave() {
@@ -333,12 +324,12 @@ public class Client {
         this.nombre = nombre;
     }
 
-    public String getRFC() {
-        return RFC;
+    public String getRfc() {
+        return rfc;
     }
 
-    public void setRFC(String RFC) {
-        this.RFC = RFC;
+    public void setRfc(String rfc) {
+        this.rfc = rfc;
     }
 
     public String getCalle() {
@@ -349,36 +340,36 @@ public class Client {
         this.calle = calle;
     }
 
-    public String getNumInterior() {
-        return numInterior;
+    public String getNumInt() {
+        return numInt;
     }
 
-    public void setNumInterior(String numInterior) {
-        this.numInterior = numInterior;
+    public void setNumInt(String numInt) {
+        this.numInt = numInt;
     }
 
-    public String getNumExterior() {
-        return numExterior;
+    public String getNumExt() {
+        return numExt;
     }
 
-    public void setNumExterior(String numExterior) {
-        this.numExterior = numExterior;
+    public void setNumExt(String numExt) {
+        this.numExt = numExt;
     }
 
-    public String getCruzamiento1() {
-        return cruzamiento1;
+    public String getCruzamientos() {
+        return cruzamientos;
     }
 
-    public void setCruzamiento1(String cruzamiento1) {
-        this.cruzamiento1 = cruzamiento1;
+    public void setCruzamientos(String cruzamientos) {
+        this.cruzamientos = cruzamientos;
     }
 
-    public String getCruzamiento2() {
-        return cruzamiento2;
+    public String getCruzamientos2() {
+        return cruzamientos2;
     }
 
-    public void setCruzamiento2(String cruzamiento2) {
-        this.cruzamiento2 = cruzamiento2;
+    public void setCruzamientos2(String cruzamientos2) {
+        this.cruzamientos2 = cruzamientos2;
     }
 
     public String getColonia() {
@@ -437,12 +428,12 @@ public class Client {
         this.nacionalidad = nacionalidad;
     }
 
-    public String getReferdir() {
-        return referdir;
+    public String getReferDir() {
+        return referDir;
     }
 
-    public void setReferdir(String referdir) {
-        this.referdir = referdir;
+    public void setReferDir(String referDir) {
+        this.referDir = referDir;
     }
 
     public String getTelefono() {
@@ -453,12 +444,12 @@ public class Client {
         this.telefono = telefono;
     }
 
-    public String getClasificacion() {
-        return clasificacion;
+    public String getClasific() {
+        return clasific;
     }
 
-    public void setClasificacion(String clasificacion) {
-        this.clasificacion = clasificacion;
+    public void setClasific(String clasific) {
+        this.clasific = clasific;
     }
 
     public String getFax() {
@@ -469,20 +460,20 @@ public class Client {
         this.fax = fax;
     }
 
-    public String getPaginaWeb() {
-        return paginaWeb;
+    public String getPagWeb() {
+        return pagWeb;
     }
 
-    public void setPaginaWeb(String paginaWeb) {
-        this.paginaWeb = paginaWeb;
+    public void setPagWeb(String pagWeb) {
+        this.pagWeb = pagWeb;
     }
 
-    public String getCURP() {
-        return CURP;
+    public String getCurp() {
+        return curp;
     }
 
-    public void setCURP(String CURP) {
-        this.CURP = CURP;
+    public void setCurp(String curp) {
+        this.curp = curp;
     }
 
     public String getCveZona() {
@@ -509,20 +500,20 @@ public class Client {
         this.mail = mail;
     }
 
-    public String getNivelSec() {
+    public Integer getNivelSec() {
         return nivelSec;
     }
 
-    public void setNivelSec(String nivelSec) {
+    public void setNivelSec(Integer nivelSec) {
         this.nivelSec = nivelSec;
     }
 
-    public Boolean getEnvioSilencio() {
-        return envioSilencio;
+    public String getEnvioSilen() {
+        return envioSilen;
     }
 
-    public void setEnvioSilencio(Boolean envioSilencio) {
-        this.envioSilencio = envioSilencio;
+    public void setEnvioSilen(String envioSilen) {
+        this.envioSilen = envioSilen;
     }
 
     public String getEmailPred() {
@@ -549,28 +540,28 @@ public class Client {
         this.diaPago = diaPago;
     }
 
-    public Boolean getConCredito() {
+    public String getConCredito() {
         return conCredito;
     }
 
-    public void setConCredito(Boolean conCredito) {
+    public void setConCredito(String conCredito) {
         this.conCredito = conCredito;
     }
 
-    public Integer getDiasCredito() {
-        return diasCredito;
+    public Integer getDiasCred() {
+        return diasCred;
     }
 
-    public void setDiasCredito(Integer diasCredito) {
-        this.diasCredito = diasCredito;
+    public void setDiasCred(Integer diasCred) {
+        this.diasCred = diasCred;
     }
 
-    public Double getLimCredito() {
-        return limCredito;
+    public Double getLimCred() {
+        return limCred;
     }
 
-    public void setLimCredito(Double limCredito) {
-        this.limCredito = limCredito;
+    public void setLimCred(Double limCred) {
+        this.limCred = limCred;
     }
 
     public Double getSaldo() {
@@ -581,19 +572,19 @@ public class Client {
         this.saldo = saldo;
     }
 
-    public Double getListaPrecio() {
-        return listaPrecio;
+    public Integer getListaPrec() {
+        return listaPrec;
     }
 
-    public void setListaPrecio(Double listaPrecio) {
-        this.listaPrecio = listaPrecio;
+    public void setListaPrec(Integer listaPrec) {
+        this.listaPrec = listaPrec;
     }
 
-    public String getCveBita() {
+    public Integer getCveBita() {
         return cveBita;
     }
 
-    public void setCveBita(String cveBita) {
+    public void setCveBita(Integer cveBita) {
         this.cveBita = cveBita;
     }
 
@@ -605,19 +596,19 @@ public class Client {
         this.ultPagoD = ultPagoD;
     }
 
-    public String getUltPagoM() {
+    public Double getUltPagoM() {
         return ultPagoM;
     }
 
-    public void setUltPagoM(String ultPagoM) {
+    public void setUltPagoM(Double ultPagoM) {
         this.ultPagoM = ultPagoM;
     }
 
-    public String getUltPagoF() {
+    public Timestamp getUltPagoF() {
         return ultPagoF;
     }
 
-    public void setUltPagoF(String ultPagoF) {
+    public void setUltPagoF(Timestamp ultPagoF) {
         this.ultPagoF = ultPagoF;
     }
 
@@ -637,20 +628,20 @@ public class Client {
         this.ultVentaD = ultVentaD;
     }
 
-    public String getUltCompM() {
+    public Double getUltCompM() {
         return ultCompM;
     }
 
-    public void setUltCompM(String ultCompM) {
+    public void setUltCompM(Double ultCompM) {
         this.ultCompM = ultCompM;
     }
 
-    public String getFchUltComp() {
-        return fchUltComp;
+    public Timestamp getFchUltCom() {
+        return fchUltCom;
     }
 
-    public void setFchUltComp(String fchUltComp) {
-        this.fchUltComp = fchUltComp;
+    public void setFchUltCom(Timestamp fchUltCom) {
+        this.fchUltCom = fchUltCom;
     }
 
     public Double getVentas() {
@@ -661,20 +652,20 @@ public class Client {
         this.ventas = ventas;
     }
 
-    public String getCveVendedor() {
-        return cveVendedor;
+    public String getCveVend() {
+        return cveVend;
     }
 
-    public void setCveVendedor(String cveVendedor) {
-        this.cveVendedor = cveVendedor;
+    public void setCveVend(String cveVend) {
+        this.cveVend = cveVend;
     }
 
-    public String getCveObservacion() {
-        return cveObservacion;
+    public Integer getCveObs() {
+        return cveObs;
     }
 
-    public void setCveObservacion(String cveObservacion) {
-        this.cveObservacion = cveObservacion;
+    public void setCveObs(Integer cveObs) {
+        this.cveObs = cveObs;
     }
 
     public String getTipoEmpresa() {
@@ -725,20 +716,20 @@ public class Client {
         this.numExtEnvio = numExtEnvio;
     }
 
-    public String getCruzamientoEnvio1() {
-        return cruzamientoEnvio1;
+    public String getCruzamientosEnvio() {
+        return cruzamientosEnvio;
     }
 
-    public void setCruzamientoEnvio1(String cruzamientoEnvio1) {
-        this.cruzamientoEnvio1 = cruzamientoEnvio1;
+    public void setCruzamientosEnvio(String cruzamientosEnvio) {
+        this.cruzamientosEnvio = cruzamientosEnvio;
     }
 
-    public String getCruzamientoEnvio2() {
-        return cruzamientoEnvio2;
+    public String getCruzamientosEnvio2() {
+        return cruzamientosEnvio2;
     }
 
-    public void setCruzamientoEnvio2(String cruzamientoEnvio2) {
-        this.cruzamientoEnvio2 = cruzamientoEnvio2;
+    public void setCruzamientosEnvio2(String cruzamientosEnvio2) {
+        this.cruzamientosEnvio2 = cruzamientosEnvio2;
     }
 
     public String getColoniaEnvio() {
@@ -861,75 +852,75 @@ public class Client {
         this.modelo = modelo;
     }
 
-    public Double getDesImpu1() {
+    public String getDesImpu1() {
         return desImpu1;
     }
 
-    public void setDesImpu1(Double desImpu1) {
+    public void setDesImpu1(String desImpu1) {
         this.desImpu1 = desImpu1;
     }
 
-    public Double getDesImpu2() {
+    public String getDesImpu2() {
         return desImpu2;
     }
 
-    public void setDesImpu2(Double desImpu2) {
+    public void setDesImpu2(String desImpu2) {
         this.desImpu2 = desImpu2;
     }
 
-    public Double getDesImpu3() {
+    public String getDesImpu3() {
         return desImpu3;
     }
 
-    public void setDesImpu3(Double desImpu3) {
+    public void setDesImpu3(String desImpu3) {
         this.desImpu3 = desImpu3;
     }
 
-    public Double getDesImpu4() {
+    public String getDesImpu4() {
         return desImpu4;
     }
 
-    public void setDesImpu4(Double desImpu4) {
+    public void setDesImpu4(String desImpu4) {
         this.desImpu4 = desImpu4;
     }
 
-    public Double getDesImpu5() {
+    public String getDesImpu5() {
         return desImpu5;
     }
 
-    public void setDesImpu5(Double desImpu5) {
+    public void setDesImpu5(String desImpu5) {
         this.desImpu5 = desImpu5;
     }
 
-    public Double getDesImpu6() {
+    public String getDesImpu6() {
         return desImpu6;
     }
 
-    public void setDesImpu6(Double desImpu6) {
+    public void setDesImpu6(String desImpu6) {
         this.desImpu6 = desImpu6;
     }
 
-    public Double getDesImpu7() {
+    public String getDesImpu7() {
         return desImpu7;
     }
 
-    public void setDesImpu7(Double desImpu7) {
+    public void setDesImpu7(String desImpu7) {
         this.desImpu7 = desImpu7;
     }
 
-    public Double getDesImpu8() {
+    public String getDesImpu8() {
         return desImpu8;
     }
 
-    public void setDesImpu8(Double desImpu8) {
+    public void setDesImpu8(String desImpu8) {
         this.desImpu8 = desImpu8;
     }
 
-    public Double getDesPer() {
+    public String getDesPer() {
         return desPer;
     }
 
-    public void setDesPer(Double desPer) {
+    public void setDesPer(String desPer) {
         this.desPer = desPer;
     }
 
@@ -973,20 +964,20 @@ public class Client {
         this.uuid = uuid;
     }
 
-    public String getVersionSinc() {
+    public Timestamp getVersionSinc() {
         return versionSinc;
     }
 
-    public void setVersionSinc(String versionSinc) {
+    public void setVersionSinc(Timestamp versionSinc) {
         this.versionSinc = versionSinc;
     }
 
-    public String getUsoCFDI() {
-        return usoCFDI;
+    public String getUsoCfdi() {
+        return usoCfdi;
     }
 
-    public void setUsoCFDI(String usoCFDI) {
-        this.usoCFDI = usoCFDI;
+    public void setUsoCfdi(String usoCfdi) {
+        this.usoCfdi = usoCfdi;
     }
 
     public String getCvePaisSat() {
@@ -1037,11 +1028,11 @@ public class Client {
         this.addendaT = addendaT;
     }
 
-    public String getUbicacionR() {
+    public byte[] getUbicacionR() {
         return ubicacionR;
     }
 
-    public void setUbicacionR(String ubicacionR) {
+    public void setUbicacionR(byte[] ubicacionR) {
         this.ubicacionR = ubicacionR;
     }
 
@@ -1053,12 +1044,12 @@ public class Client {
         this.regFiscal = regFiscal;
     }
 
-    public String getValRFC() {
-        return valRFC;
+    public Integer getValRfc() {
+        return valRfc;
     }
 
-    public void setValRFC(String valRFC) {
-        this.valRFC = valRFC;
+    public void setValRfc(Integer valRfc) {
+        this.valRfc = valRfc;
     }
 
     public String getNombreComercial() {
@@ -1068,5 +1059,7 @@ public class Client {
     public void setNombreComercial(String nombreComercial) {
         this.nombreComercial = nombreComercial;
     }
+    
+
 
 }

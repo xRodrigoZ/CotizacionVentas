@@ -2,12 +2,13 @@ package com.mx.global.project.mapper;
 
 import com.mx.global.project.dto.ClientDto;
 import com.mx.global.project.entity.Client;
+import java.util.Arrays;
 import javax.annotation.processing.Generated;
 import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-19T13:18:35-0600",
+    date = "2025-10-19T15:13:54-0600",
     comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Ubuntu)"
 )
 @Component
@@ -24,12 +25,12 @@ public class ClientMapperImpl implements ClientMapper {
         clientDto.setClave( client.getClave() );
         clientDto.setStatus( client.getStatus() );
         clientDto.setNombre( client.getNombre() );
-        clientDto.setRFC( client.getRFC() );
+        clientDto.setRfc( client.getRfc() );
         clientDto.setCalle( client.getCalle() );
-        clientDto.setNumInterior( client.getNumInterior() );
-        clientDto.setNumExterior( client.getNumExterior() );
-        clientDto.setCruzamiento1( client.getCruzamiento1() );
-        clientDto.setCruzamiento2( client.getCruzamiento2() );
+        clientDto.setNumInt( client.getNumInt() );
+        clientDto.setNumExt( client.getNumExt() );
+        clientDto.setCruzamientos( client.getCruzamientos() );
+        clientDto.setCruzamientos2( client.getCruzamientos2() );
         clientDto.setColonia( client.getColonia() );
         clientDto.setCodigo( client.getCodigo() );
         clientDto.setLocalidad( client.getLocalidad() );
@@ -37,25 +38,25 @@ public class ClientMapperImpl implements ClientMapper {
         clientDto.setEstado( client.getEstado() );
         clientDto.setPais( client.getPais() );
         clientDto.setNacionalidad( client.getNacionalidad() );
-        clientDto.setReferdir( client.getReferdir() );
+        clientDto.setReferDir( client.getReferDir() );
         clientDto.setTelefono( client.getTelefono() );
-        clientDto.setClasificacion( client.getClasificacion() );
+        clientDto.setClasific( client.getClasific() );
         clientDto.setFax( client.getFax() );
-        clientDto.setPaginaWeb( client.getPaginaWeb() );
-        clientDto.setCURP( client.getCURP() );
+        clientDto.setPagWeb( client.getPagWeb() );
+        clientDto.setCurp( client.getCurp() );
         clientDto.setCveZona( client.getCveZona() );
         clientDto.setImprimir( client.getImprimir() );
         clientDto.setMail( client.getMail() );
         clientDto.setNivelSec( client.getNivelSec() );
-        clientDto.setEnvioSilencio( client.getEnvioSilencio() );
+        clientDto.setEnvioSilen( client.getEnvioSilen() );
         clientDto.setEmailPred( client.getEmailPred() );
         clientDto.setDiaRev( client.getDiaRev() );
         clientDto.setDiaPago( client.getDiaPago() );
         clientDto.setConCredito( client.getConCredito() );
-        clientDto.setDiasCredito( client.getDiasCredito() );
-        clientDto.setLimCredito( client.getLimCredito() );
+        clientDto.setDiasCred( client.getDiasCred() );
+        clientDto.setLimCred( client.getLimCred() );
         clientDto.setSaldo( client.getSaldo() );
-        clientDto.setListaPrecio( client.getListaPrecio() );
+        clientDto.setListaPrec( client.getListaPrec() );
         clientDto.setCveBita( client.getCveBita() );
         clientDto.setUltPagoD( client.getUltPagoD() );
         clientDto.setUltPagoM( client.getUltPagoM() );
@@ -63,18 +64,18 @@ public class ClientMapperImpl implements ClientMapper {
         clientDto.setDescuento( client.getDescuento() );
         clientDto.setUltVentaD( client.getUltVentaD() );
         clientDto.setUltCompM( client.getUltCompM() );
-        clientDto.setFchUltComp( client.getFchUltComp() );
+        clientDto.setFchUltCom( client.getFchUltCom() );
         clientDto.setVentas( client.getVentas() );
-        clientDto.setCveVendedor( client.getCveVendedor() );
-        clientDto.setCveObservacion( client.getCveObservacion() );
+        clientDto.setCveVend( client.getCveVend() );
+        clientDto.setCveObs( client.getCveObs() );
         clientDto.setTipoEmpresa( client.getTipoEmpresa() );
         clientDto.setMatriz( client.getMatriz() );
         clientDto.setProspecto( client.getProspecto() );
         clientDto.setCalleEnvio( client.getCalleEnvio() );
         clientDto.setNumIntEnvio( client.getNumIntEnvio() );
         clientDto.setNumExtEnvio( client.getNumExtEnvio() );
-        clientDto.setCruzamientoEnvio1( client.getCruzamientoEnvio1() );
-        clientDto.setCruzamientoEnvio2( client.getCruzamientoEnvio2() );
+        clientDto.setCruzamientosEnvio( client.getCruzamientosEnvio() );
+        clientDto.setCruzamientosEnvio2( client.getCruzamientosEnvio2() );
         clientDto.setColoniaEnvio( client.getColoniaEnvio() );
         clientDto.setLocalidadEnvio( client.getLocalidadEnvio() );
         clientDto.setMunicipioEnvio( client.getMunicipioEnvio() );
@@ -105,16 +106,19 @@ public class ClientMapperImpl implements ClientMapper {
         clientDto.setLonEnvio( client.getLonEnvio() );
         clientDto.setUuid( client.getUuid() );
         clientDto.setVersionSinc( client.getVersionSinc() );
-        clientDto.setUsoCFDI( client.getUsoCFDI() );
+        clientDto.setUsoCfdi( client.getUsoCfdi() );
         clientDto.setCvePaisSat( client.getCvePaisSat() );
         clientDto.setNumIdRegFiscal( client.getNumIdRegFiscal() );
         clientDto.setFormaDePagoSat( client.getFormaDePagoSat() );
         clientDto.setAddendaG( client.getAddendaG() );
         clientDto.setAddendaE( client.getAddendaE() );
         clientDto.setAddendaT( client.getAddendaT() );
-        clientDto.setUbicacionR( client.getUbicacionR() );
+        byte[] ubicacionR = client.getUbicacionR();
+        if ( ubicacionR != null ) {
+            clientDto.setUbicacionR( Arrays.copyOf( ubicacionR, ubicacionR.length ) );
+        }
         clientDto.setRegFiscal( client.getRegFiscal() );
-        clientDto.setValRFC( client.getValRFC() );
+        clientDto.setValRfc( client.getValRfc() );
         clientDto.setNombreComercial( client.getNombreComercial() );
 
         return clientDto;
@@ -131,12 +135,12 @@ public class ClientMapperImpl implements ClientMapper {
         client.clave( clientDto.getClave() );
         client.status( clientDto.getStatus() );
         client.nombre( clientDto.getNombre() );
-        client.RFC( clientDto.getRFC() );
+        client.rfc( clientDto.getRfc() );
         client.calle( clientDto.getCalle() );
-        client.numInterior( clientDto.getNumInterior() );
-        client.numExterior( clientDto.getNumExterior() );
-        client.cruzamiento1( clientDto.getCruzamiento1() );
-        client.cruzamiento2( clientDto.getCruzamiento2() );
+        client.numInt( clientDto.getNumInt() );
+        client.numExt( clientDto.getNumExt() );
+        client.cruzamientos( clientDto.getCruzamientos() );
+        client.cruzamientos2( clientDto.getCruzamientos2() );
         client.colonia( clientDto.getColonia() );
         client.codigo( clientDto.getCodigo() );
         client.localidad( clientDto.getLocalidad() );
@@ -144,25 +148,25 @@ public class ClientMapperImpl implements ClientMapper {
         client.estado( clientDto.getEstado() );
         client.pais( clientDto.getPais() );
         client.nacionalidad( clientDto.getNacionalidad() );
-        client.referdir( clientDto.getReferdir() );
+        client.referDir( clientDto.getReferDir() );
         client.telefono( clientDto.getTelefono() );
-        client.clasificacion( clientDto.getClasificacion() );
+        client.clasific( clientDto.getClasific() );
         client.fax( clientDto.getFax() );
-        client.paginaWeb( clientDto.getPaginaWeb() );
-        client.CURP( clientDto.getCURP() );
+        client.pagWeb( clientDto.getPagWeb() );
+        client.curp( clientDto.getCurp() );
         client.cveZona( clientDto.getCveZona() );
         client.imprimir( clientDto.getImprimir() );
         client.mail( clientDto.getMail() );
         client.nivelSec( clientDto.getNivelSec() );
-        client.envioSilencio( clientDto.getEnvioSilencio() );
+        client.envioSilen( clientDto.getEnvioSilen() );
         client.emailPred( clientDto.getEmailPred() );
         client.diaRev( clientDto.getDiaRev() );
         client.diaPago( clientDto.getDiaPago() );
         client.conCredito( clientDto.getConCredito() );
-        client.diasCredito( clientDto.getDiasCredito() );
-        client.limCredito( clientDto.getLimCredito() );
+        client.diasCred( clientDto.getDiasCred() );
+        client.limCred( clientDto.getLimCred() );
         client.saldo( clientDto.getSaldo() );
-        client.listaPrecio( clientDto.getListaPrecio() );
+        client.listaPrec( clientDto.getListaPrec() );
         client.cveBita( clientDto.getCveBita() );
         client.ultPagoD( clientDto.getUltPagoD() );
         client.ultPagoM( clientDto.getUltPagoM() );
@@ -170,18 +174,18 @@ public class ClientMapperImpl implements ClientMapper {
         client.descuento( clientDto.getDescuento() );
         client.ultVentaD( clientDto.getUltVentaD() );
         client.ultCompM( clientDto.getUltCompM() );
-        client.fchUltComp( clientDto.getFchUltComp() );
+        client.fchUltCom( clientDto.getFchUltCom() );
         client.ventas( clientDto.getVentas() );
-        client.cveVendedor( clientDto.getCveVendedor() );
-        client.cveObservacion( clientDto.getCveObservacion() );
+        client.cveVend( clientDto.getCveVend() );
+        client.cveObs( clientDto.getCveObs() );
         client.tipoEmpresa( clientDto.getTipoEmpresa() );
         client.matriz( clientDto.getMatriz() );
         client.prospecto( clientDto.getProspecto() );
         client.calleEnvio( clientDto.getCalleEnvio() );
         client.numIntEnvio( clientDto.getNumIntEnvio() );
         client.numExtEnvio( clientDto.getNumExtEnvio() );
-        client.cruzamientoEnvio1( clientDto.getCruzamientoEnvio1() );
-        client.cruzamientoEnvio2( clientDto.getCruzamientoEnvio2() );
+        client.cruzamientosEnvio( clientDto.getCruzamientosEnvio() );
+        client.cruzamientosEnvio2( clientDto.getCruzamientosEnvio2() );
         client.coloniaEnvio( clientDto.getColoniaEnvio() );
         client.localidadEnvio( clientDto.getLocalidadEnvio() );
         client.municipioEnvio( clientDto.getMunicipioEnvio() );
@@ -212,16 +216,19 @@ public class ClientMapperImpl implements ClientMapper {
         client.lonEnvio( clientDto.getLonEnvio() );
         client.uuid( clientDto.getUuid() );
         client.versionSinc( clientDto.getVersionSinc() );
-        client.usoCFDI( clientDto.getUsoCFDI() );
+        client.usoCfdi( clientDto.getUsoCfdi() );
         client.cvePaisSat( clientDto.getCvePaisSat() );
         client.numIdRegFiscal( clientDto.getNumIdRegFiscal() );
         client.formaDePagoSat( clientDto.getFormaDePagoSat() );
         client.addendaG( clientDto.getAddendaG() );
         client.addendaE( clientDto.getAddendaE() );
         client.addendaT( clientDto.getAddendaT() );
-        client.ubicacionR( clientDto.getUbicacionR() );
+        byte[] ubicacionR = clientDto.getUbicacionR();
+        if ( ubicacionR != null ) {
+            client.ubicacionR( Arrays.copyOf( ubicacionR, ubicacionR.length ) );
+        }
         client.regFiscal( clientDto.getRegFiscal() );
-        client.valRFC( clientDto.getValRFC() );
+        client.valRfc( clientDto.getValRfc() );
         client.nombreComercial( clientDto.getNombreComercial() );
 
         return client.build();

@@ -1,255 +1,237 @@
 package com.mx.global.project.dto;
 
+
 import javax.validation.constraints.*;
 import java.io.Serializable;
-import javax.validation.constraints.NotNull;
-
+import java.sql.Timestamp;
 
 public class ClientDto implements Serializable {
 
-    @NotNull(message = "La clave no puede ser nula")
-    @Size(max = 50, message = "La clave no puede exceder los 50 caracteres")
+  @NotNull(message = "La clave no puede ser nula")
+    @Size(max = 10, message = "La clave no puede exceder los 10 caracteres")
     private String clave;
 
     @NotNull(message = "El estatus no puede ser nulo")
-    @Size(max = 20, message = "El estatus no puede exceder los 20 caracteres")
+    @Size(max = 1, message = "El estatus no puede exceder 1 caracter")
     private String status;
 
-    @NotNull(message = "El nombre no puede ser nulo")
-    @Size(max = 100, message = "El nombre no puede exceder los 100 caracteres")
+    @Size(max = 254, message = "El nombre no puede exceder los 254 caracteres")
     private String nombre;
 
-    @NotNull(message = "El RFC no puede ser nulo")
-    @Size(max = 13, message = "El RFC debe tener 13 caracteres")
-    private String RFC;
+    @Size(max = 15, message = "El RFC no puede exceder los 15 caracteres")
+    private String rfc;
 
-    @Size(max = 150, message = "La calle no puede exceder los 150 caracteres")
+    @Size(max = 80, message = "La calle no puede exceder los 80 caracteres")
     private String calle;
 
-    @Size(max = 20, message = "El número interior no puede exceder los 20 caracteres")
-    private String numInterior;
+    @Size(max = 15, message = "El número interior no puede exceder los 15 caracteres")
+    private String numInt;
 
-    @Size(max = 20, message = "El número exterior no puede exceder los 20 caracteres")
-    private String numExterior;
+    @Size(max = 15, message = "El número exterior no puede exceder los 15 caracteres")
+    private String numExt;
 
-    @Size(max = 100, message = "El cruzamiento no puede exceder los 100 caracteres")
-    private String cruzamiento1;
+    @Size(max = 40, message = "El cruzamiento no puede exceder los 40 caracteres")
+    private String cruzamientos;
 
-    @Size(max = 100, message = "El cruzamiento 2 no puede exceder los 100 caracteres")
-    private String cruzamiento2;
+    @Size(max = 40, message = "El cruzamiento 2 no puede exceder los 40 caracteres")
+    private String cruzamientos2;
 
-    @Size(max = 100, message = "La colonia no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "La colonia no puede exceder los 50 caracteres")
     private String colonia;
 
-    @Size(max = 10, message = "El código postal no puede exceder los 10 caracteres")
+    @Size(max = 5, message = "El código postal no puede exceder los 5 caracteres")
     private String codigo;
 
-    @Size(max = 100, message = "La localidad no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "La localidad no puede exceder los 50 caracteres")
     private String localidad;
 
-    @Size(max = 100, message = "El municipio no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "El municipio no puede exceder los 50 caracteres")
     private String municipio;
 
-    @Size(max = 100, message = "El estado no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "El estado no puede exceder los 50 caracteres")
     private String estado;
 
     @Size(max = 50, message = "El país no puede exceder los 50 caracteres")
     private String pais;
 
-    @Size(max = 50, message = "La nacionalidad no puede exceder los 50 caracteres")
+    @Size(max = 40, message = "La nacionalidad no puede exceder los 40 caracteres")
     private String nacionalidad;
 
-    @Size(max = 150, message = "La referencia de dirección no puede exceder los 150 caracteres")
-    private String referdir;
+    @Size(max = 255, message = "La referencia de dirección no puede exceder los 255 caracteres")
+    private String referDir;
 
-    @Size(max = 15, message = "El teléfono no puede exceder los 15 caracteres")
+    @Size(max = 25, message = "El teléfono no puede exceder los 25 caracteres")
     private String telefono;
 
-    @Size(max = 50, message = "La clasificación no puede exceder los 50 caracteres")
-    private String clasificacion;
+    @Size(max = 5, message = "La clasificación no puede exceder los 5 caracteres")
+    private String clasific;
 
-    @Size(max = 20, message = "El fax no puede exceder los 20 caracteres")
+    @Size(max = 25, message = "El fax no puede exceder los 25 caracteres")
     private String fax;
 
-    @Size(max = 100, message = "La página web no puede exceder los 100 caracteres")
-    private String paginaWeb;
+    @Size(max = 60, message = "La página web no puede exceder los 60 caracteres")
+    private String pagWeb;
 
     @Size(max = 18, message = "El CURP no puede exceder los 18 caracteres")
-    private String CURP;
+    private String curp;
 
-    @Size(max = 10, message = "La clave de zona no puede exceder los 10 caracteres")
+    @Size(max = 6, message = "La clave de zona no puede exceder los 6 caracteres")
     private String cveZona;
 
-    @Size(max = 10, message = "El campo Imprimir no puede exceder los 10 caracteres")
+    @Size(max = 1, message = "El campo Imprimir debe ser un solo caracter")
     private String imprimir;
 
-    @Size(max = 100, message = "El mail no puede exceder los 100 caracteres")
+    @Size(max = 1, message = "El mail debe ser un solo caracter")
     private String mail;
 
-    @Size(max = 50, message = "El nivel de seguridad no puede exceder los 50 caracteres")
-    private String nivelSec;
+    private Integer nivelSec;
 
     @NotNull(message = "El campo Envio Silencio no puede ser nulo")
-    private Boolean envioSilencio;
+    @Size(max = 1, message = "EnvioSilencio debe ser un solo caracter")
+    private String envioSilen;
 
-    @Size(max = 100, message = "El email predeterminado no puede exceder los 100 caracteres")
+    @Size(max = 512, message = "El email predeterminado no puede exceder los 512 caracteres")
     private String emailPred;
 
-    @Size(max = 10, message = "El día de revisión no puede exceder los 10 caracteres")
+    @Size(max = 2, message = "El día de revisión no puede exceder los 2 caracteres")
     private String diaRev;
 
-    @Size(max = 10, message = "El día de pago no puede exceder los 10 caracteres")
+    @Size(max = 2, message = "El día de pago no puede exceder los 2 caracteres")
     private String diaPago;
 
     @NotNull(message = "El campo con crédito no puede ser nulo")
-    private Boolean conCredito;
+    @Size(max = 1, message = "conCredito debe ser un solo caracter")
+    private String conCredito;
 
-    @Min(value = 0, message = "Los días de crédito deben ser positivos")
-    private Integer diasCredito;
+    private Integer diasCred;
 
-    @DecimalMin(value = "0.0", message = "El límite de crédito no puede ser negativo")
-    private Double limCredito;
+    private Double limCred;
 
-    @DecimalMin(value = "0.0", message = "El saldo no puede ser negativo")
     private Double saldo;
 
-    @DecimalMin(value = "0.0", message = "La lista de precio no puede ser negativa")
-    private Double listaPrecio;
+    private Integer listaPrec;
 
-    @Size(max = 50, message = "La clave de bitácora no puede exceder los 50 caracteres")
-    private String cveBita;
+    private Integer cveBita;
 
     @Size(max = 20, message = "El último pago no puede exceder los 20 caracteres")
     private String ultPagoD;
 
-    @Size(max = 20, message = "El último pago mensual no puede exceder los 20 caracteres")
-    private String ultPagoM;
+    private Double ultPagoM;
 
-    @Size(max = 20, message = "El último pago final no puede exceder los 20 caracteres")
-    private String ultPagoF;
+    private Timestamp ultPagoF;
 
-    @DecimalMin(value = "0.0", message = "El descuento no puede ser negativo")
     private Double descuento;
 
     @Size(max = 20, message = "La última venta no puede exceder los 20 caracteres")
     private String ultVentaD;
 
-    @Size(max = 20, message = "La última compra mensual no puede exceder los 20 caracteres")
-    private String ultCompM;
+    private Double ultCompM;
 
-    @Size(max = 20, message = "La fecha de última compra no puede exceder los 20 caracteres")
-    private String fchUltComp;
+    private Timestamp fchUltCom;
 
-    @DecimalMin(value = "0.0", message = "Las ventas no pueden ser negativas")
     private Double ventas;
 
-    @Size(max = 50, message = "La clave del vendedor no puede exceder los 50 caracteres")
-    private String cveVendedor;
+    @Size(max = 5, message = "La clave del vendedor no puede exceder los 5 caracteres")
+    private String cveVend;
 
-    @Size(max = 50, message = "La clave de observación no puede exceder los 50 caracteres")
-    private String cveObservacion;
+    private Integer cveObs;
 
-    @Size(max = 50, message = "El tipo de empresa no puede exceder los 50 caracteres")
+    @Size(max = 1, message = "El tipo de empresa debe ser un solo caracter")
     private String tipoEmpresa;
 
-    @Size(max = 50, message = "La matriz no puede exceder los 50 caracteres")
+    @Size(max = 10, message = "La matriz no puede exceder los 10 caracteres")
     private String matriz;
 
-    @Size(max = 50, message = "El prospecto no puede exceder los 50 caracteres")
+    @Size(max = 1, message = "El prospecto debe ser un solo caracter")
     private String prospecto;
 
-    // Dirección de envío
-    @Size(max = 150, message = "La calle de envío no puede exceder los 150 caracteres")
+    @Size(max = 80, message = "La calle de envío no puede exceder los 80 caracteres")
     private String calleEnvio;
 
-    @Size(max = 20, message = "El número interior de envío no puede exceder los 20 caracteres")
+    @Size(max = 15, message = "El número interior de envío no puede exceder los 15 caracteres")
     private String numIntEnvio;
 
-    @Size(max = 20, message = "El número exterior de envío no puede exceder los 20 caracteres")
+    @Size(max = 15, message = "El número exterior de envío no puede exceder los 15 caracteres")
     private String numExtEnvio;
 
-    @Size(max = 100, message = "El cruzamiento de envío no puede exceder los 100 caracteres")
-    private String cruzamientoEnvio1;
+    @Size(max = 40, message = "El cruzamiento de envío no puede exceder los 40 caracteres")
+    private String cruzamientosEnvio;
 
-    @Size(max = 100, message = "El cruzamiento 2 de envío no puede exceder los 100 caracteres")
-    private String cruzamientoEnvio2;
+    @Size(max = 40, message = "El cruzamiento 2 de envío no puede exceder los 40 caracteres")
+    private String cruzamientosEnvio2;
 
-    @Size(max = 100, message = "La colonia de envío no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "La colonia de envío no puede exceder los 50 caracteres")
     private String coloniaEnvio;
 
-    @Size(max = 100, message = "La localidad de envío no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "La localidad de envío no puede exceder los 50 caracteres")
     private String localidadEnvio;
 
-    @Size(max = 100, message = "El municipio de envío no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "El municipio de envío no puede exceder los 50 caracteres")
     private String municipioEnvio;
 
-    @Size(max = 100, message = "El estado de envío no puede exceder los 100 caracteres")
+    @Size(max = 50, message = "El estado de envío no puede exceder los 50 caracteres")
     private String estadoEnvio;
 
     @Size(max = 50, message = "El país de envío no puede exceder los 50 caracteres")
     private String paisEnvio;
 
-    @Size(max = 10, message = "El código de envío no puede exceder los 10 caracteres")
+    @Size(max = 5, message = "El código de envío no puede exceder los 5 caracteres")
     private String codigoEnvio;
 
-    @Size(max = 10, message = "La clave de zona de envío no puede exceder los 10 caracteres")
+    @Size(max = 6, message = "La clave de zona de envío no puede exceder los 6 caracteres")
     private String cveZonaEnvio;
 
-    @Size(max = 100, message = "La referencia de envío no puede exceder los 100 caracteres")
+    @Size(max = 255, message = "La referencia de envío no puede exceder los 255 caracteres")
     private String referenciaEnvio;
 
-    @Size(max = 50, message = "La cuenta contable no puede exceder los 50 caracteres")
+    @Size(max = 28, message = "La cuenta contable no puede exceder los 28 caracteres")
     private String cuentaContable;
 
-    // Addendas
-    @Size(max = 100, message = "La addenda F no puede exceder los 100 caracteres")
+    @Size(max = 255, message = "La addenda F no puede exceder los 255 caracteres")
     private String addendaF;
 
-    @Size(max = 100, message = "La addenda D no puede exceder los 100 caracteres")
+    @Size(max = 255, message = "La addenda D no puede exceder los 255 caracteres")
     private String addendaD;
 
-    @Size(max = 50, message = "El namespace no puede exceder los 50 caracteres")
+    @Size(max = 255, message = "El namespace no puede exceder los 255 caracteres")
     private String namespace;
 
-    // Método de pago
-    @Size(max = 50, message = "El método de pago no puede exceder los 50 caracteres")
+    @Size(max = 255, message = "El método de pago no puede exceder los 255 caracteres")
     private String metodoDePago;
 
-    @Size(max = 50, message = "El número de cuenta de pago no puede exceder los 50 caracteres")
+    @Size(max = 255, message = "El número de cuenta de pago no puede exceder los 255 caracteres")
     private String numCtaPago;
 
-    @Size(max = 50, message = "El modelo no puede exceder los 50 caracteres")
+    @Size(max = 255, message = "El modelo no puede exceder los 255 caracteres")
     private String modelo;
 
-    // Descuentos de impuestos
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu1;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu1;
 
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu2;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu2;
 
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu3;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu3;
 
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu4;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu4;
 
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu5;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu5;
 
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu6;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu6;
 
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu7;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu7;
 
-    @DecimalMin(value = "0.0", message = "El descuento de impuestos no puede ser negativo")
-    private Double desImpu8;
+    @Pattern(regexp = "[SN]", message = "El descuento de impuestos debe ser 'S' o 'N'")
+    private String desImpu8;
 
-    @DecimalMin(value = "0.0", message = "El descuento personal no puede ser negativo")
-    private Double desPer;
+    @Pattern(regexp = "[SN]", message = "El descuento personal debe ser 'S' o 'N'")
+    private String desPer;
 
-    // Ubicación geográfica
     @DecimalMin(value = "0.0", message = "La latitud general no puede ser negativa")
     private Double latGeneral;
 
@@ -262,44 +244,40 @@ public class ClientDto implements Serializable {
     @DecimalMin(value = "0.0", message = "La longitud de envío no puede ser negativa")
     private Double lonEnvio;
 
-    // Información adicional de registro fiscal y pagos
-    @Size(max = 36, message = "El UUID no puede exceder los 36 caracteres")
+    @Size(max = 50, message = "El UUID no puede exceder los 50 caracteres")
     private String uuid;
 
-    @Size(max = 10, message = "La versión de sincronización no puede exceder los 10 caracteres")
-    private String versionSinc;
+    private Timestamp versionSinc;
 
-    @Size(max = 10, message = "El uso CFDI no puede exceder los 10 caracteres")
-    private String usoCFDI;
+    @Size(max = 5, message = "El uso CFDI no puede exceder los 5 caracteres")
+    private String usoCfdi;
 
-    @Size(max = 3, message = "La clave del país SAT no puede exceder los 3 caracteres")
+    @Size(max = 5, message = "La clave del país SAT no puede exceder los 5 caracteres")
     private String cvePaisSat;
 
-    @Size(max = 50, message = "El ID de registro fiscal no puede exceder los 50 caracteres")
+    @Size(max = 128, message = "El ID de registro fiscal no puede exceder los 128 caracteres")
     private String numIdRegFiscal;
 
-    @Size(max = 50, message = "La forma de pago SAT no puede exceder los 50 caracteres")
+    @Size(max = 5, message = "La forma de pago SAT no puede exceder los 5 caracteres")
     private String formaDePagoSat;
 
-    @Size(max = 100, message = "La addenda G no puede exceder los 100 caracteres")
+    @Size(max = 255, message = "La addenda G no puede exceder los 255 caracteres")
     private String addendaG;
 
-    @Size(max = 100, message = "La addenda E no puede exceder los 100 caracteres")
+    @Size(max = 255, message = "La addenda E no puede exceder los 255 caracteres")
     private String addendaE;
 
-    @Size(max = 100, message = "La addenda T no puede exceder los 100 caracteres")
+    @Size(max = 255, message = "La addenda T no puede exceder los 255 caracteres")
     private String addendaT;
 
-    @Size(max = 100, message = "La ubicación R no puede exceder los 100 caracteres")
-    private String ubicacionR;
+    private byte[] ubicacionR;
 
-    @Size(max = 100, message = "El registro fiscal no puede exceder los 100 caracteres")
+    @Size(max = 4, message = "El registro fiscal no puede exceder los 4 caracteres")
     private String regFiscal;
 
-    @Size(max = 100, message = "El valor del RFC no puede exceder los 100 caracteres")
-    private String valRFC;
+    private Integer valRfc;
 
-    @Size(max = 100, message = "El nombre comercial no puede exceder los 100 caracteres")
+    @Size(max = 254, message = "El nombre comercial no puede exceder los 254 caracteres")
     private String nombreComercial;
 
     public String getClave() {
@@ -326,12 +304,12 @@ public class ClientDto implements Serializable {
         this.nombre = nombre;
     }
 
-    public String getRFC() {
-        return RFC;
+    public String getRfc() {
+        return rfc;
     }
 
-    public void setRFC(String RFC) {
-        this.RFC = RFC;
+    public void setRfc(String rfc) {
+        this.rfc = rfc;
     }
 
     public String getCalle() {
@@ -342,36 +320,36 @@ public class ClientDto implements Serializable {
         this.calle = calle;
     }
 
-    public String getNumInterior() {
-        return numInterior;
+    public String getNumInt() {
+        return numInt;
     }
 
-    public void setNumInterior(String numInterior) {
-        this.numInterior = numInterior;
+    public void setNumInt(String numInt) {
+        this.numInt = numInt;
     }
 
-    public String getNumExterior() {
-        return numExterior;
+    public String getNumExt() {
+        return numExt;
     }
 
-    public void setNumExterior(String numExterior) {
-        this.numExterior = numExterior;
+    public void setNumExt(String numExt) {
+        this.numExt = numExt;
     }
 
-    public String getCruzamiento1() {
-        return cruzamiento1;
+    public String getCruzamientos() {
+        return cruzamientos;
     }
 
-    public void setCruzamiento1(String cruzamiento1) {
-        this.cruzamiento1 = cruzamiento1;
+    public void setCruzamientos(String cruzamientos) {
+        this.cruzamientos = cruzamientos;
     }
 
-    public String getCruzamiento2() {
-        return cruzamiento2;
+    public String getCruzamientos2() {
+        return cruzamientos2;
     }
 
-    public void setCruzamiento2(String cruzamiento2) {
-        this.cruzamiento2 = cruzamiento2;
+    public void setCruzamientos2(String cruzamientos2) {
+        this.cruzamientos2 = cruzamientos2;
     }
 
     public String getColonia() {
@@ -430,12 +408,12 @@ public class ClientDto implements Serializable {
         this.nacionalidad = nacionalidad;
     }
 
-    public String getReferdir() {
-        return referdir;
+    public String getReferDir() {
+        return referDir;
     }
 
-    public void setReferdir(String referdir) {
-        this.referdir = referdir;
+    public void setReferDir(String referDir) {
+        this.referDir = referDir;
     }
 
     public String getTelefono() {
@@ -446,12 +424,12 @@ public class ClientDto implements Serializable {
         this.telefono = telefono;
     }
 
-    public String getClasificacion() {
-        return clasificacion;
+    public String getClasific() {
+        return clasific;
     }
 
-    public void setClasificacion(String clasificacion) {
-        this.clasificacion = clasificacion;
+    public void setClasific(String clasific) {
+        this.clasific = clasific;
     }
 
     public String getFax() {
@@ -462,20 +440,20 @@ public class ClientDto implements Serializable {
         this.fax = fax;
     }
 
-    public String getPaginaWeb() {
-        return paginaWeb;
+    public String getPagWeb() {
+        return pagWeb;
     }
 
-    public void setPaginaWeb(String paginaWeb) {
-        this.paginaWeb = paginaWeb;
+    public void setPagWeb(String pagWeb) {
+        this.pagWeb = pagWeb;
     }
 
-    public String getCURP() {
-        return CURP;
+    public String getCurp() {
+        return curp;
     }
 
-    public void setCURP(String CURP) {
-        this.CURP = CURP;
+    public void setCurp(String curp) {
+        this.curp = curp;
     }
 
     public String getCveZona() {
@@ -502,20 +480,20 @@ public class ClientDto implements Serializable {
         this.mail = mail;
     }
 
-    public String getNivelSec() {
+    public Integer getNivelSec() {
         return nivelSec;
     }
 
-    public void setNivelSec(String nivelSec) {
+    public void setNivelSec(Integer nivelSec) {
         this.nivelSec = nivelSec;
     }
 
-    public Boolean getEnvioSilencio() {
-        return envioSilencio;
+    public String getEnvioSilen() {
+        return envioSilen;
     }
 
-    public void setEnvioSilencio(Boolean envioSilencio) {
-        this.envioSilencio = envioSilencio;
+    public void setEnvioSilen(String envioSilen) {
+        this.envioSilen = envioSilen;
     }
 
     public String getEmailPred() {
@@ -542,28 +520,28 @@ public class ClientDto implements Serializable {
         this.diaPago = diaPago;
     }
 
-    public Boolean getConCredito() {
+    public String getConCredito() {
         return conCredito;
     }
 
-    public void setConCredito(Boolean conCredito) {
+    public void setConCredito(String conCredito) {
         this.conCredito = conCredito;
     }
 
-    public Integer getDiasCredito() {
-        return diasCredito;
+    public Integer getDiasCred() {
+        return diasCred;
     }
 
-    public void setDiasCredito(Integer diasCredito) {
-        this.diasCredito = diasCredito;
+    public void setDiasCred(Integer diasCred) {
+        this.diasCred = diasCred;
     }
 
-    public Double getLimCredito() {
-        return limCredito;
+    public Double getLimCred() {
+        return limCred;
     }
 
-    public void setLimCredito(Double limCredito) {
-        this.limCredito = limCredito;
+    public void setLimCred(Double limCred) {
+        this.limCred = limCred;
     }
 
     public Double getSaldo() {
@@ -574,19 +552,19 @@ public class ClientDto implements Serializable {
         this.saldo = saldo;
     }
 
-    public Double getListaPrecio() {
-        return listaPrecio;
+    public Integer getListaPrec() {
+        return listaPrec;
     }
 
-    public void setListaPrecio(Double listaPrecio) {
-        this.listaPrecio = listaPrecio;
+    public void setListaPrec(Integer listaPrec) {
+        this.listaPrec = listaPrec;
     }
 
-    public String getCveBita() {
+    public Integer getCveBita() {
         return cveBita;
     }
 
-    public void setCveBita(String cveBita) {
+    public void setCveBita(Integer cveBita) {
         this.cveBita = cveBita;
     }
 
@@ -598,19 +576,19 @@ public class ClientDto implements Serializable {
         this.ultPagoD = ultPagoD;
     }
 
-    public String getUltPagoM() {
+    public Double getUltPagoM() {
         return ultPagoM;
     }
 
-    public void setUltPagoM(String ultPagoM) {
+    public void setUltPagoM(Double ultPagoM) {
         this.ultPagoM = ultPagoM;
     }
 
-    public String getUltPagoF() {
+    public Timestamp getUltPagoF() {
         return ultPagoF;
     }
 
-    public void setUltPagoF(String ultPagoF) {
+    public void setUltPagoF(Timestamp ultPagoF) {
         this.ultPagoF = ultPagoF;
     }
 
@@ -630,20 +608,20 @@ public class ClientDto implements Serializable {
         this.ultVentaD = ultVentaD;
     }
 
-    public String getUltCompM() {
+    public Double getUltCompM() {
         return ultCompM;
     }
 
-    public void setUltCompM(String ultCompM) {
+    public void setUltCompM(Double ultCompM) {
         this.ultCompM = ultCompM;
     }
 
-    public String getFchUltComp() {
-        return fchUltComp;
+    public Timestamp getFchUltCom() {
+        return fchUltCom;
     }
 
-    public void setFchUltComp(String fchUltComp) {
-        this.fchUltComp = fchUltComp;
+    public void setFchUltCom(Timestamp fchUltCom) {
+        this.fchUltCom = fchUltCom;
     }
 
     public Double getVentas() {
@@ -654,20 +632,20 @@ public class ClientDto implements Serializable {
         this.ventas = ventas;
     }
 
-    public String getCveVendedor() {
-        return cveVendedor;
+    public String getCveVend() {
+        return cveVend;
     }
 
-    public void setCveVendedor(String cveVendedor) {
-        this.cveVendedor = cveVendedor;
+    public void setCveVend(String cveVend) {
+        this.cveVend = cveVend;
     }
 
-    public String getCveObservacion() {
-        return cveObservacion;
+    public Integer getCveObs() {
+        return cveObs;
     }
 
-    public void setCveObservacion(String cveObservacion) {
-        this.cveObservacion = cveObservacion;
+    public void setCveObs(Integer cveObs) {
+        this.cveObs = cveObs;
     }
 
     public String getTipoEmpresa() {
@@ -718,20 +696,20 @@ public class ClientDto implements Serializable {
         this.numExtEnvio = numExtEnvio;
     }
 
-    public String getCruzamientoEnvio1() {
-        return cruzamientoEnvio1;
+    public String getCruzamientosEnvio() {
+        return cruzamientosEnvio;
     }
 
-    public void setCruzamientoEnvio1(String cruzamientoEnvio1) {
-        this.cruzamientoEnvio1 = cruzamientoEnvio1;
+    public void setCruzamientosEnvio(String cruzamientosEnvio) {
+        this.cruzamientosEnvio = cruzamientosEnvio;
     }
 
-    public String getCruzamientoEnvio2() {
-        return cruzamientoEnvio2;
+    public String getCruzamientosEnvio2() {
+        return cruzamientosEnvio2;
     }
 
-    public void setCruzamientoEnvio2(String cruzamientoEnvio2) {
-        this.cruzamientoEnvio2 = cruzamientoEnvio2;
+    public void setCruzamientosEnvio2(String cruzamientosEnvio2) {
+        this.cruzamientosEnvio2 = cruzamientosEnvio2;
     }
 
     public String getColoniaEnvio() {
@@ -854,75 +832,75 @@ public class ClientDto implements Serializable {
         this.modelo = modelo;
     }
 
-    public Double getDesImpu1() {
+    public String getDesImpu1() {
         return desImpu1;
     }
 
-    public void setDesImpu1(Double desImpu1) {
+    public void setDesImpu1(String desImpu1) {
         this.desImpu1 = desImpu1;
     }
 
-    public Double getDesImpu2() {
+    public String getDesImpu2() {
         return desImpu2;
     }
 
-    public void setDesImpu2(Double desImpu2) {
+    public void setDesImpu2(String desImpu2) {
         this.desImpu2 = desImpu2;
     }
 
-    public Double getDesImpu3() {
+    public String getDesImpu3() {
         return desImpu3;
     }
 
-    public void setDesImpu3(Double desImpu3) {
+    public void setDesImpu3(String desImpu3) {
         this.desImpu3 = desImpu3;
     }
 
-    public Double getDesImpu4() {
+    public String getDesImpu4() {
         return desImpu4;
     }
 
-    public void setDesImpu4(Double desImpu4) {
+    public void setDesImpu4(String desImpu4) {
         this.desImpu4 = desImpu4;
     }
 
-    public Double getDesImpu5() {
+    public String getDesImpu5() {
         return desImpu5;
     }
 
-    public void setDesImpu5(Double desImpu5) {
+    public void setDesImpu5(String desImpu5) {
         this.desImpu5 = desImpu5;
     }
 
-    public Double getDesImpu6() {
+    public String getDesImpu6() {
         return desImpu6;
     }
 
-    public void setDesImpu6(Double desImpu6) {
+    public void setDesImpu6(String desImpu6) {
         this.desImpu6 = desImpu6;
     }
 
-    public Double getDesImpu7() {
+    public String getDesImpu7() {
         return desImpu7;
     }
 
-    public void setDesImpu7(Double desImpu7) {
+    public void setDesImpu7(String desImpu7) {
         this.desImpu7 = desImpu7;
     }
 
-    public Double getDesImpu8() {
+    public String getDesImpu8() {
         return desImpu8;
     }
 
-    public void setDesImpu8(Double desImpu8) {
+    public void setDesImpu8(String desImpu8) {
         this.desImpu8 = desImpu8;
     }
 
-    public Double getDesPer() {
+    public String getDesPer() {
         return desPer;
     }
 
-    public void setDesPer(Double desPer) {
+    public void setDesPer(String desPer) {
         this.desPer = desPer;
     }
 
@@ -966,20 +944,20 @@ public class ClientDto implements Serializable {
         this.uuid = uuid;
     }
 
-    public String getVersionSinc() {
+    public Timestamp getVersionSinc() {
         return versionSinc;
     }
 
-    public void setVersionSinc(String versionSinc) {
+    public void setVersionSinc(Timestamp versionSinc) {
         this.versionSinc = versionSinc;
     }
 
-    public String getUsoCFDI() {
-        return usoCFDI;
+    public String getUsoCfdi() {
+        return usoCfdi;
     }
 
-    public void setUsoCFDI(String usoCFDI) {
-        this.usoCFDI = usoCFDI;
+    public void setUsoCfdi(String usoCfdi) {
+        this.usoCfdi = usoCfdi;
     }
 
     public String getCvePaisSat() {
@@ -1030,11 +1008,11 @@ public class ClientDto implements Serializable {
         this.addendaT = addendaT;
     }
 
-    public String getUbicacionR() {
+    public byte[] getUbicacionR() {
         return ubicacionR;
     }
 
-    public void setUbicacionR(String ubicacionR) {
+    public void setUbicacionR(byte[] ubicacionR) {
         this.ubicacionR = ubicacionR;
     }
 
@@ -1046,12 +1024,12 @@ public class ClientDto implements Serializable {
         this.regFiscal = regFiscal;
     }
 
-    public String getValRFC() {
-        return valRFC;
+    public Integer getValRfc() {
+        return valRfc;
     }
 
-    public void setValRFC(String valRFC) {
-        this.valRFC = valRFC;
+    public void setValRfc(Integer valRfc) {
+        this.valRfc = valRfc;
     }
 
     public String getNombreComercial() {
@@ -1061,8 +1039,7 @@ public class ClientDto implements Serializable {
     public void setNombreComercial(String nombreComercial) {
         this.nombreComercial = nombreComercial;
     }
-    
-    
-    
 
+    
+    
 }
