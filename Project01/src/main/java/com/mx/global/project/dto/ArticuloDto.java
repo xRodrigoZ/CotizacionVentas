@@ -2,7 +2,7 @@ package com.mx.global.project.dto;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import jakarta.validation.constraints.*;
+import javax.validation.constraints.*;
 
 public class ArticuloDto implements Serializable {
 

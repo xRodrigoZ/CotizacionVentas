@@ -1,8 +1,15 @@
 package com.mx.global.project.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalDateTime;
+import javax.persistence.Entity;
+import javax.persistence.Table;
+import javax.persistence.Column;
+import javax.persistence.Id;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+
 
 @Entity
 @Table(name = "VEND01")
@@ -36,4 +43,72 @@ public class Vendor {
 
     @Column(name = "VERSION_SINC", nullable = true)
     private LocalDateTime versionSinc;
+
+    public String getCveVend() {
+        return cveVend;
+    }
+
+    public void setCveVend(String cveVend) {
+        this.cveVend = cveVend;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public Double getComi() {
+        return comi;
+    }
+
+    public void setComi(Double comi) {
+        this.comi = comi;
+    }
+
+    public String getClasific() {
+        return clasific;
+    }
+
+    public void setClasific(String clasific) {
+        this.clasific = clasific;
+    }
+
+    public String getCorreoe() {
+        return correoe;
+    }
+
+    public void setCorreoe(String correoe) {
+        this.correoe = correoe;
+    }
+
+    public String getUuid() {
+        return uuid;
+    }
+
+    public void setUuid(String uuid) {
+        this.uuid = uuid;
+    }
+
+    public LocalDateTime getVersionSinc() {
+        return versionSinc;
+    }
+
+    public void setVersionSinc(LocalDateTime versionSinc) {
+        this.versionSinc = versionSinc;
+    }
+    
+    
+    
+    
 }

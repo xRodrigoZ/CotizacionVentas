@@ -3,24 +3,24 @@ package com.mx.global.project.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import javax.annotation.PostConstruct;
 
 @Component
 public class JwtUtil {
 
     private final String SECRET_KEY_STRING = Base64.getEncoder().encodeToString(
-        "Aby315023264Ro315023264L22280680AbyadeMontserratMendozaHernandez315023264".
+        "gN4zD0vT3wq591RkX2A8yCm9LtxoQKVuZ715aWfRBE63cnyXjULMmv0dAeZHbPoFq923bXNgLs".
                 getBytes(StandardCharsets.UTF_8));
 
     private SecretKey secretKey;
 
-    private final long EXPIRATION_TIME = 3600000; // 1 hora
+    private final long EXPIRATION_TIME = 3600000;
 
     @PostConstruct
     public void init() {

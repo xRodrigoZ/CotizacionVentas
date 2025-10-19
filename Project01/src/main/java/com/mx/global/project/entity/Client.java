@@ -1,7 +1,13 @@
 package com.mx.global.project.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
+import javax.persistence.Entity;
+import javax.persistence.Table;
+import javax.persistence.Column;
+import javax.persistence.Id;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 
 @Entity
 @Table(name = "CLIE01")

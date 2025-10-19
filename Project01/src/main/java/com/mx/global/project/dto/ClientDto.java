@@ -1,7 +1,9 @@
 package com.mx.global.project.dto;
 
-import jakarta.validation.constraints.*;
+import javax.validation.constraints.*;
 import java.io.Serializable;
+import javax.validation.constraints.NotNull;
+
 
 public class ClientDto implements Serializable {
 

@@ -1,6 +1,6 @@
 package com.mx.global.project.dto;
 
-import jakarta.validation.constraints.*;
+import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
