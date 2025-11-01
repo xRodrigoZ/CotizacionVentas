@@ -6,10 +6,14 @@ import javax.validation.constraints.*;
 
 public class ArticuloDto implements Serializable {
 
-    public ArticuloDto(String descr, Double ultCosto) {
+    public ArticuloDto(String cveArt, String descr, Double ultCosto, String imagenMl) {
+        this.cveArt = cveArt;
         this.descr = descr;
         this.ultCosto = ultCosto;
+        this.imagenMl = imagenMl;
     }
+
+
     
     
 

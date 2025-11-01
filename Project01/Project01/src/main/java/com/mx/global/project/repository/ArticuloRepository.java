@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ArticuloRepository extends JpaRepository<Articulo, String> {
 
-    @Query("SELECT new com.mx.global.project.dto.ArticuloDto(a.descr, a.ultCosto * 0.16) FROM Articulo a")
+    @Query("SELECT new com.mx.global.project.dto.ArticuloDto(a.cveArt, a.descr, ((a.ultCosto * 0.16) + a.ultCosto), a.imagenMl) "
+            + "FROM Articulo a")
     List<ArticuloDto> viewProducts();
 }
