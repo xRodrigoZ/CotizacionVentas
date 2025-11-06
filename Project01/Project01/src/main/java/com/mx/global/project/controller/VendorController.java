@@ -78,10 +78,12 @@ public class VendorController {
 
             ResponseEntity<String> cveVendor = vendorService.loginVendor(nombre, uuid);
 
-            if (cveVendor != null) {
-                String token = jwtUtil.generarToken(cveVendor.toString());
-                LoginDto response = new LoginDto(token, cveVendor.toString());
-                System.out.println(token);
+            if (cveVendor != null && cveVendor.getBody() != null) {
+                String cveVend = cveVendor.getBody();
+                String token = jwtUtil.generarToken(cveVend);
+                LoginDto response = new LoginDto(token, cveVend);
+                System.out.println("FKLASJODAIOSDIOADSJIO: " + response.getCveVendor());
+
                 return ResponseEntity.ok(response);
             } else {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

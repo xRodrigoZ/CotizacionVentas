@@ -7,6 +7,11 @@ import java.sql.Timestamp;
 
 public class ClientDto implements Serializable {
 
+    public ClientDto() {
+    }
+    
+    
+
     public ClientDto(String clave, String nombre, String calle, String numInt, String numExt, String colonia, String codigo, String localidad, String municipio) {
         this.clave = clave;
         this.nombre = nombre;
@@ -18,6 +23,23 @@ public class ClientDto implements Serializable {
         this.localidad = localidad;
         this.municipio = municipio;
     }
+
+    public ClientDto(String clave,String status, String nombre, String rfc, String calle, String numInt, String colonia, String codigo, String estado, String telefono, Double latEnvio, Double lonEnvio) {
+        this.nombre = nombre;
+        this.status = status;
+        this.rfc = rfc;
+        this.calle = calle;
+        this.numInt = numInt;
+        this.colonia = colonia;
+        this.codigo = codigo;
+        this.estado = estado;
+        this.telefono = telefono;
+        this.latEnvio = latEnvio;
+        this.lonEnvio = lonEnvio;
+        this.clave = clave;
+    }
+    
+    
     
     
 

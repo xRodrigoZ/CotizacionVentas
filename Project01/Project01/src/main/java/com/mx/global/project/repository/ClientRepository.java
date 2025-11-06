@@ -10,4 +10,6 @@ public interface ClientRepository extends JpaRepository<Client, String> {
         @Query("SELECT new com.mx.global.project.dto.ClientDto(a.clave, a.nombre, a.calle,  a.numInt, a.numExt"
                 + ", a.colonia, a.codigo, a.localidad, a.municipio) FROM Client a")
     List<ClientDto> allCLients();
+    
+    
 }
