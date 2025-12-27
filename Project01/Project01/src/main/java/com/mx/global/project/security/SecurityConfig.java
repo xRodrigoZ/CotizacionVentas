@@ -35,6 +35,8 @@ public class SecurityConfig {
             .cors().and()
             .authorizeRequests()
                 .antMatchers("/api/vendedor/login").permitAll()
+                .antMatchers("/api/vendedor/todos").permitAll()
+
                 .anyRequest().authenticated()
             .and()
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
