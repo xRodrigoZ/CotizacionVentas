@@ -14,8 +14,6 @@ public class ArticuloDto implements Serializable {
     }
 
 
-    
-    
 
     @NotNull(message = "El código de artículo es obligatorio.")
     @Size(max = 16, message = "El código de artículo no debe exceder los 16 caracteres.")

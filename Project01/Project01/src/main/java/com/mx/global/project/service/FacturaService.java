@@ -1,0 +1,26 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mx.global.project.service;
+
+import com.mx.global.project.dto.FacturaDto;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+
+/**
+ *
+ * @author rodrigo
+ */
+public interface FacturaService {
+    
+    ResponseEntity<FacturaDto> createFactura(FacturaDto facturadto);
+
+    ResponseEntity<List<FacturaDto>> getAllFacturas();
+
+    ResponseEntity<FacturaDto> getFacturaByClave(String clave);
+
+    ResponseEntity<FacturaDto> updateFactura(String clave, FacturaDto facturadto);
+
+    ResponseEntity<Void> deleteFactura(String clave);
+}

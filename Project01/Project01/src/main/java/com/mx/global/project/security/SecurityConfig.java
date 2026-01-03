@@ -22,7 +22,6 @@ public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
 
-    // ✅ Inyección por constructor, más segura que @Autowired
     @Autowired
     public SecurityConfig(JwtFilter jwtFilter) {
         this.jwtFilter = jwtFilter;
@@ -44,7 +43,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // ✅ Configuración CORS para permitir conexión desde tu frontend
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
