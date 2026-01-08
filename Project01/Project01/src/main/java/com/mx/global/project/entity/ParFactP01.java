@@ -14,6 +14,78 @@ import lombok.Data;
 @IdClass(ParFactP01Id.class) 
 public class ParFactP01 {
 
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("ParFactP01{");
+        sb.append("cveDoc=").append(cveDoc);
+        sb.append(", numPar=").append(numPar);
+        sb.append(", cveArt=").append(cveArt);
+        sb.append(", cant=").append(cant);
+        sb.append(", pxs=").append(pxs);
+        sb.append(", prec=").append(prec);
+        sb.append(", cost=").append(cost);
+        sb.append(", impu1=").append(impu1);
+        sb.append(", impu2=").append(impu2);
+        sb.append(", impu3=").append(impu3);
+        sb.append(", impu4=").append(impu4);
+        sb.append(", impu5=").append(impu5);
+        sb.append(", impu6=").append(impu6);
+        sb.append(", impu7=").append(impu7);
+        sb.append(", impu8=").append(impu8);
+        sb.append(", imp1Apla=").append(imp1Apla);
+        sb.append(", imp2Apla=").append(imp2Apla);
+        sb.append(", imp3Apla=").append(imp3Apla);
+        sb.append(", imp4Apla=").append(imp4Apla);
+        sb.append(", imp5Apla=").append(imp5Apla);
+        sb.append(", imp6Apla=").append(imp6Apla);
+        sb.append(", imp7Apla=").append(imp7Apla);
+        sb.append(", imp8Apla=").append(imp8Apla);
+        sb.append(", totimp1=").append(totimp1);
+        sb.append(", totimp2=").append(totimp2);
+        sb.append(", totimp3=").append(totimp3);
+        sb.append(", totimp4=").append(totimp4);
+        sb.append(", totimp5=").append(totimp5);
+        sb.append(", totimp6=").append(totimp6);
+        sb.append(", totimp7=").append(totimp7);
+        sb.append(", totimp8=").append(totimp8);
+        sb.append(", desc1=").append(desc1);
+        sb.append(", desc2=").append(desc2);
+        sb.append(", desc3=").append(desc3);
+        sb.append(", comi=").append(comi);
+        sb.append(", apar=").append(apar);
+        sb.append(", actInv=").append(actInv);
+        sb.append(", numAlm=").append(numAlm);
+        sb.append(", politApli=").append(politApli);
+        sb.append(", tipCam=").append(tipCam);
+        sb.append(", uniVenta=").append(uniVenta);
+        sb.append(", tipoProd=").append(tipoProd);
+        sb.append(", cveObs=").append(cveObs);
+        sb.append(", regSerie=").append(regSerie);
+        sb.append(", eLtpd=").append(eLtpd);
+        sb.append(", tipoElem=").append(tipoElem);
+        sb.append(", numMov=").append(numMov);
+        sb.append(", totPartida=").append(totPartida);
+        sb.append(", imprimir=").append(imprimir);
+        sb.append(", manIeps=").append(manIeps);
+        sb.append(", aplManImp=").append(aplManImp);
+        sb.append(", cuotaIeps=").append(cuotaIeps);
+        sb.append(", aplManIeps=").append(aplManIeps);
+        sb.append(", mtoPorc=").append(mtoPorc);
+        sb.append(", mtoCuota=").append(mtoCuota);
+        sb.append(", cveEsq=").append(cveEsq);
+        sb.append(", descrArt=").append(descrArt);
+        sb.append(", uuid=").append(uuid);
+        sb.append(", versionSinc=").append(versionSinc);
+        sb.append(", precNeto=").append(precNeto);
+        sb.append(", idRelacion=").append(idRelacion);
+        sb.append(", cveProdserv=").append(cveProdserv);
+        sb.append(", cveUnidad=").append(cveUnidad);
+        sb.append('}');
+        return sb.toString();
+    }
+    
+
     @Id
     @Column(name = "CVE_DOC", length = 20, nullable = false)
     private String cveDoc;

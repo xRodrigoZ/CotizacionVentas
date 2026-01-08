@@ -16,6 +16,79 @@ public class FacturaDto implements Serializable {
         this.rfc = rfc;
     }
 
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("FacturaDto{");
+        sb.append("cveDoc=").append(cveDoc);
+        sb.append(", tipDoc=").append(tipDoc);
+        sb.append(", cveClpv=").append(cveClpv);
+        sb.append(", status=").append(status);
+        sb.append(", datMostr=").append(datMostr);
+        sb.append(", cveVend=").append(cveVend);
+        sb.append(", cvePedi=").append(cvePedi);
+        sb.append(", fechaDoc=").append(fechaDoc);
+        sb.append(", fechaEnt=").append(fechaEnt);
+        sb.append(", fechaVen=").append(fechaVen);
+        sb.append(", fechaCancela=").append(fechaCancela);
+        sb.append(", canTot=").append(canTot);
+        sb.append(", impTot1=").append(impTot1);
+        sb.append(", impTot2=").append(impTot2);
+        sb.append(", impTot3=").append(impTot3);
+        sb.append(", impTot4=").append(impTot4);
+        sb.append(", impTot5=").append(impTot5);
+        sb.append(", impTot6=").append(impTot6);
+        sb.append(", impTot7=").append(impTot7);
+        sb.append(", impTot8=").append(impTot8);
+        sb.append(", desTot=").append(desTot);
+        sb.append(", desFin=").append(desFin);
+        sb.append(", comTot=").append(comTot);
+        sb.append(", condicion=").append(condicion);
+        sb.append(", cveObs=").append(cveObs);
+        sb.append(", numAlma=").append(numAlma);
+        sb.append(", actCxc=").append(actCxc);
+        sb.append(", actCoi=").append(actCoi);
+        sb.append(", enlazado=").append(enlazado);
+        sb.append(", tipDocE=").append(tipDocE);
+        sb.append(", numMoned=").append(numMoned);
+        sb.append(", tipCamb=").append(tipCamb);
+        sb.append(", numPagos=").append(numPagos);
+        sb.append(", fechaElab=").append(fechaElab);
+        sb.append(", primerPago=").append(primerPago);
+        sb.append(", rfc=").append(rfc);
+        sb.append(", ctlPol=").append(ctlPol);
+        sb.append(", escfd=").append(escfd);
+        sb.append(", autoriza=").append(autoriza);
+        sb.append(", serie=").append(serie);
+        sb.append(", folio=").append(folio);
+        sb.append(", autoAnio=").append(autoAnio);
+        sb.append(", datEnvio=").append(datEnvio);
+        sb.append(", contado=").append(contado);
+        sb.append(", cveBita=").append(cveBita);
+        sb.append(", bloq=").append(bloq);
+        sb.append(", formaEnvio=").append(formaEnvio);
+        sb.append(", desFinPorc=").append(desFinPorc);
+        sb.append(", desTotPorc=").append(desTotPorc);
+        sb.append(", importe=").append(importe);
+        sb.append(", comTotPorc=").append(comTotPorc);
+        sb.append(", metodoDePago=").append(metodoDePago);
+        sb.append(", numCtaPago=").append(numCtaPago);
+        sb.append(", tipDocAnt=").append(tipDocAnt);
+        sb.append(", docAnt=").append(docAnt);
+        sb.append(", tipDocSig=").append(tipDocSig);
+        sb.append(", docSig=").append(docSig);
+        sb.append(", uuid=").append(uuid);
+        sb.append(", versionSinc=").append(versionSinc);
+        sb.append(", formaDePagoSat=").append(formaDePagoSat);
+        sb.append(", usoCfdi=").append(usoCfdi);
+        sb.append(", numAlmDes=").append(numAlmDes);
+        sb.append(", tipTraslado=").append(tipTraslado);
+        sb.append(", tipFac=").append(tipFac);
+        sb.append(", regFisc=").append(regFisc);
+        sb.append('}');
+        return sb.toString();
+    }
+
     @NotNull(message = "La clave de documento es obligatoria.")
     @Size(max = 20, message = "La clave de documento no debe exceder los 20 caracteres.")
     private String cveDoc;

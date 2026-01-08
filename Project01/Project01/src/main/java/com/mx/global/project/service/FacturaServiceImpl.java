@@ -26,10 +26,14 @@ public class FacturaServiceImpl implements FacturaService {
 
     @Override
     public ResponseEntity<FacturaDto> createFactura(FacturaDto facturaDto) {
+
         Factura factura = facturaMapper.toEntity(facturaDto);
-        Factura savedFactura = facturaRepository.save(factura);
-        FacturaDto savedFacturaDto = facturaMapper.toDto(savedFactura);
-        return ResponseEntity.ok(savedFacturaDto);
+
+        Factura saved = facturaRepository.save(factura);
+
+        facturaRepository.flush(); 
+
+        return ResponseEntity.ok(facturaMapper.toDto(saved));
     }
 
     @Override

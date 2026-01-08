@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @RestController
 @RequestMapping("/api/facturas")
@@ -21,10 +22,24 @@ public class FacturaController {
     @PostMapping
     public ResponseEntity<?> createFactura(@RequestBody FacturaDto facturaDto) {
         try {
+            System.out.println(facturaDto);
             return facturaService.createFactura(facturaDto);
-        } catch (Exception e) {
-            ErrorResponse errorResponse = new ErrorResponse("Error al crear la factura", e.getMessage());
-            return ResponseEntity.status(500).body(errorResponse);
+
+        } catch (DataIntegrityViolationException ex) {
+            String detalle = ex.getMostSpecificCause().getMessage();
+            return ResponseEntity.badRequest().body(
+                    new ErrorResponse(
+                            "Error de integridad de datos",
+                            detalle
+                    )
+            );
+        } catch (Exception ex) {
+            return ResponseEntity.status(500).body(
+                    new ErrorResponse(
+                            "Error interno",
+                            ex.getMessage()
+                    )
+            );
         }
     }
 
@@ -34,7 +49,7 @@ public class FacturaController {
             return facturaService.getAllFacturas();
         } catch (Exception e) {
             ErrorResponse errorResponse = new ErrorResponse("Error al obtener las facturas", e.getMessage());
-            return ResponseEntity.status(500).body(errorResponse); 
+            return ResponseEntity.status(500).body(errorResponse);
         }
     }
 

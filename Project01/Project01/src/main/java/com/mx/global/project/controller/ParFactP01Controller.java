@@ -21,6 +21,7 @@ public class ParFactP01Controller {
     @PostMapping
     public ResponseEntity<?> createFactura(@RequestBody ParFactP01Dto parFactP01Dto) {
         try {
+            System.out.println(parFactP01Dto);
             return parFactP01Service.createFactura(parFactP01Dto);
         } catch (Exception e) {
             ErrorResponse errorResponse = new ErrorResponse("Error al crear la factura", e.getMessage());
