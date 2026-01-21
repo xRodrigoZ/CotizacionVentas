@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-01-09T08:14:43+0000",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.17 (Ubuntu)"
+    date = "2026-01-21T02:21:21-0600",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.17 (Eclipse Adoptium)"
 )
 @Component
 public class ArticuloMapperImpl implements ArticuloMapper {
@@ -21,15 +21,17 @@ public class ArticuloMapperImpl implements ArticuloMapper {
 
         String cveArt = null;
         String descr = null;
+        Double exist = null;
         Double ultCosto = null;
         String imagenMl = null;
 
         cveArt = articulo.getCveArt();
         descr = articulo.getDescr();
+        exist = articulo.getExist();
         ultCosto = articulo.getUltCosto();
         imagenMl = articulo.getImagenMl();
 
-        ArticuloDto articuloDto = new ArticuloDto( cveArt, descr, ultCosto, imagenMl );
+        ArticuloDto articuloDto = new ArticuloDto( cveArt, descr, ultCosto, imagenMl, exist );
 
         articuloDto.setLinProd( articulo.getLinProd() );
         articuloDto.setConSerie( articulo.getConSerie() );
@@ -45,7 +47,6 @@ public class ArticuloMapperImpl implements ArticuloMapper {
         articuloDto.setCompXRec( articulo.getCompXRec() );
         articuloDto.setFchUlvtta( articulo.getFchUlvtta() );
         articuloDto.setPendSurt( articulo.getPendSurt() );
-        articuloDto.setExist( articulo.getExist() );
         articuloDto.setCostoProm( articulo.getCostoProm() );
         articuloDto.setCveObs( articulo.getCveObs() );
         articuloDto.setTipoEle( articulo.getTipoEle() );
