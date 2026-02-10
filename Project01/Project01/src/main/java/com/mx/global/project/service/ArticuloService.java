@@ -12,4 +12,5 @@ public interface ArticuloService {
     ResponseEntity<ArticuloDto> updateArticulo(String cveArt, ArticuloDto dto);
     ResponseEntity<Void> deleteArticulo(String cveArt);
     ResponseEntity<String> viewProductos() throws JsonProcessingException;
+    int updatePendiente(Double pendSurt, String cveArt);
 }

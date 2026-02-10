@@ -154,4 +154,20 @@ public class ArticuloServiceImpl implements ArticuloService {
                 .body(json);
     }
 
+    @Override
+    public int updatePendiente(Double pendSurt, String cveArt) {
+        Articulo existing = repository.findById(cveArt)
+                .orElseThrow(() -> new RuntimeException("Artículo no encontrado con clave: " + cveArt));
+        if (existing != null) {
+            int filas = repository.actualizarClaveArticulo(pendSurt, cveArt);
+            return filas;
+        } else {
+            System.out.println("Ocurrio un error al actualizar");
+                return -1;
+        }
+        
+        
+
+    }
+
 }
