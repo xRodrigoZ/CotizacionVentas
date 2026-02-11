@@ -12,12 +12,14 @@ public class ClientDto implements Serializable {
     
     
 
-    public ClientDto(String clave, String nombre, String calle, String numInt, String numExt, String colonia, String codigo, String localidad, String municipio) {
+    public ClientDto(String clave, String nombre, String calle, String numInt, String numExt, String cruzamientos, String cruzamientos2, String colonia, String codigo, String localidad, String municipio) {
         this.clave = clave;
         this.nombre = nombre;
         this.calle = calle;
         this.numInt = numInt;
         this.numExt = numExt;
+	this.cruzamientos = cruzamientos;
+	this.cruzamientos2 = cruzamientos2;
         this.colonia = colonia;
         this.codigo = codigo;
         this.localidad = localidad;
