@@ -13,6 +13,8 @@ public interface ClientService {
 
     ResponseEntity<ClientDto> getClientByClave(String clave);
 
+    ResponseEntity<String> getClientsByCveVend(String cveVend) throws JsonProcessingException;
+
     ResponseEntity<ClientDto> updateClient(String clave, ClientDto clientDto);
 
     ResponseEntity<Void> deleteClient(String clave);

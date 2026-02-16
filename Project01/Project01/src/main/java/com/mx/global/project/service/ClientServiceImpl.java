@@ -157,6 +157,26 @@ public class ClientServiceImpl implements ClientService {
     }
 
     @Override
+    public ResponseEntity<String> getClientsByCveVend(String cveVend) throws JsonProcessingException {
+    
+        if (cveVend == null || cveVend.length() > 5) {
+            return ResponseEntity.badRequest().body("cveVend must be max 5 characters");
+        }
+    
+        List<ClientDto> clients = clientRepository.findByCveVend(cveVend);
+    
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    
+        String json = mapper.writeValueAsString(clients);
+    
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(json);
+    }
+
+
+    @Override
     public ResponseEntity<List<ClientDto>> getAllClients() {
         List<Client> clients = clientRepository.findAll();
         List<ClientDto> clientDtos = clients.stream()

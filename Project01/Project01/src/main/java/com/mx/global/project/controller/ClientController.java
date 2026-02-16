@@ -47,6 +47,16 @@ public class ClientController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }   
+
+    @GetMapping("/vendedor/{cveVend}")
+    public ResponseEntity<String> getClientsByCveVend(@PathVariable String cveVend) {
+        try {
+            return clientService.getClientsByCveVend(cveVend);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+    
     
     @GetMapping("/todos")
     public ResponseEntity<String> getAllClients() {
