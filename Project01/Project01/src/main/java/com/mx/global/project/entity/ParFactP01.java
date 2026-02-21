@@ -279,7 +279,7 @@ public class ParFactP01 {
     private String cveUnidad;
 
     @Column(name = "PRECCIMP", length = 4)
-    private String preccimp;
+    private Double preccimp;
 
     public String getCveDoc() {
         return cveDoc;
@@ -785,11 +785,11 @@ public class ParFactP01 {
         this.cveUnidad = cveUnidad;
     }
 
-    public String getPreccimp() {
+    public Double getPreccimp() {
         return preccimp;
     }
 
-     public void setPreccimp(String preccimp) {
+     public void setPreccimp(Double preccimp) {
         this.preccimp = preccimp;
     }
     

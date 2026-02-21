@@ -158,8 +158,7 @@ public class ParFactP01Dto implements Serializable {
     @Size(max = 4, message = "La clave de unidad no debe exceder los 4 caracteres.")
     private String cveUnidad;
 
-    @Column(name = "PRECCIMP", length = 4)
-    private String preccimp;
+    private Double preccimp;
 
 
     public String getCveDoc() {
@@ -666,11 +665,11 @@ public class ParFactP01Dto implements Serializable {
         this.cveUnidad = cveUnidad;
     }
 
-    public String getPreccimp() {
+    public Double getPreccimp() {
         return preccimp;
     }
 
-     public void setPreccimp(String preccimp) {
+     public void setPreccimp(Double preccimp) {
         this.preccimp = preccimp;
     }
 
