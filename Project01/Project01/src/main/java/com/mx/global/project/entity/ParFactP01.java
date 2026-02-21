@@ -81,6 +81,7 @@ public class ParFactP01 {
         sb.append(", idRelacion=").append(idRelacion);
         sb.append(", cveProdserv=").append(cveProdserv);
         sb.append(", cveUnidad=").append(cveUnidad);
+        sb.append(", preccimp=").append(preccimp);
         sb.append('}');
         return sb.toString();
     }
@@ -276,6 +277,9 @@ public class ParFactP01 {
 
     @Column(name = "CVE_UNIDAD", length = 4)
     private String cveUnidad;
+
+    @Column(name = "PRECCIMP", length = 4)
+    private String preccimp;
 
     public String getCveDoc() {
         return cveDoc;
@@ -779,6 +783,14 @@ public class ParFactP01 {
 
     public void setCveUnidad(String cveUnidad) {
         this.cveUnidad = cveUnidad;
+    }
+
+    public String getPreccimp() {
+        return preccimp;
+    }
+
+     public void setPreccimp(String preccimp) {
+        this.preccimp = preccimp;
     }
     
     
