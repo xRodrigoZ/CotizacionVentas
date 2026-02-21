@@ -71,29 +71,22 @@ public class FacturaServiceImpl implements FacturaService {
 
     
     @Override
-    public ResponseEntity<List<FacturaDto>> getFacturasCurrentWeekByVend(String cveVend) {
+public ResponseEntity<List<FacturaDto>> getFacturasCurrentWeekByVend(String cveVend) {
     
-        LocalDate today = ZonedDateTime.now(ZoneId.of("America/Mexico_City")).toLocalDate();
-    
-        // Monday 00:00:00
-        LocalDateTime startOfWeek = today
-                .with(DayOfWeek.MONDAY)
-                .atStartOfDay();
-    
-        // Sunday 23:59:59.999999999
-        LocalDateTime endOfWeek = today
-                .with(DayOfWeek.SUNDAY)
-                .atTime(LocalTime.MAX);
-    
-        List<Factura> facturas = facturaRepository
-                .findByCveVendAndFechaElabBetween(cveVend, startOfWeek, endOfWeek);
-    
-        List<FacturaDto> dtos = facturas.stream()
-                .map(facturaMapper::toDto)
-                .toList();
-    
-        return ResponseEntity.ok(dtos);
-    }
+    // Definir el rango específico: 9 al 16 de febrero de 2026
+    // (Asegúrate de ajustar el año si es necesario)
+    LocalDateTime startRange = LocalDateTime.of(2026, 2, 9, 0, 0, 0);
+    LocalDateTime endRange = LocalDateTime.of(2026, 2, 16, 23, 59, 59, 999999999);
+
+    List<Factura> facturas = facturaRepository
+            .findByCveVendAndFechaElabBetween(cveVend, startRange, endRange);
+
+    List<FacturaDto> dtos = facturas.stream()
+            .map(facturaMapper::toDto)
+            .toList();
+
+    return ResponseEntity.ok(dtos);
+}
 
 
     
