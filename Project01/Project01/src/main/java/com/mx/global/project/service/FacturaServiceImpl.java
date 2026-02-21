@@ -1,6 +1,7 @@
 package com.mx.global.project.service;
 
 import com.mx.global.project.dto.FacturaDto;
+import com.mx.global.project.dto.ErrorResponse;
 import com.mx.global.project.entity.Factura;
 import com.mx.global.project.mapper.FacturaMapper;
 import com.mx.global.project.repository.FacturaRepository;
@@ -10,7 +11,10 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.time.*;
+import java.time.DayOfWeek;
 import javax.transaction.Transactional;
+
 
 @Service
 @Transactional
@@ -51,6 +55,48 @@ public class FacturaServiceImpl implements FacturaService {
         return factura.map(value -> ResponseEntity.ok(facturaMapper.toDto(value)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    @Override
+    public ResponseEntity<?> getFacturasByCveVend(String cveVend) {
+        List<Factura> facturas = facturaRepository.findByCveVend(cveVend);
+    
+        if (facturas.isEmpty()) {
+            return ResponseEntity.status(404).body(
+                    new ErrorResponse("No se encontraron facturas para el vendedor", cveVend)
+            );
+        }
+    
+        return ResponseEntity.ok(facturas);
+    }
+
+    
+    @Override
+    public ResponseEntity<List<FacturaDto>> getFacturasCurrentWeekByVend(String cveVend) {
+    
+        LocalDate today = ZonedDateTime.now(ZoneId.of("America/Mexico_City")).toLocalDate();
+    
+        // Monday 00:00:00
+        LocalDateTime startOfWeek = today
+                .with(DayOfWeek.MONDAY)
+                .atStartOfDay();
+    
+        // Sunday 23:59:59.999999999
+        LocalDateTime endOfWeek = today
+                .with(DayOfWeek.SUNDAY)
+                .atTime(LocalTime.MAX);
+    
+        List<Factura> facturas = facturaRepository
+                .findByCveVendAndFechaElabBetween(cveVend, startOfWeek, endOfWeek);
+    
+        List<FacturaDto> dtos = facturas.stream()
+                .map(facturaMapper::toDto)
+                .toList();
+    
+        return ResponseEntity.ok(dtos);
+    }
+
+
+    
 
     @Override
     public ResponseEntity<FacturaDto> updateFactura(String clave, FacturaDto facturaDto) {

@@ -63,6 +63,28 @@ public class FacturaController {
         }
     }
 
+    @GetMapping("/vendedor/{cveVend}")
+    public ResponseEntity<?> getFacturasByCveVend(@PathVariable String cveVend) {
+        try {
+            return facturaService.getFacturasByCveVend(cveVend);
+        } catch (Exception e) {
+            ErrorResponse errorResponse = new ErrorResponse(
+                    "Error al obtener facturas por vendedor",
+                    e.getMessage()
+            );
+            return ResponseEntity.status(500).body(errorResponse);
+        }
+    }
+
+    @GetMapping("/current-week/{cveVend}")
+    public ResponseEntity<List<FacturaDto>> getCurrentWeekByVend(
+            @PathVariable String cveVend) {
+    
+        return facturaService.getFacturasCurrentWeekByVend(cveVend);
+    }
+
+    
+
     @PutMapping("/{clave}")
     public ResponseEntity<?> updateFactura(@PathVariable String clave, @RequestBody FacturaDto facturaDto) {
         try {

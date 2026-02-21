@@ -20,6 +20,10 @@ public interface FacturaService {
 
     ResponseEntity<FacturaDto> getFacturaByClave(String clave);
 
+    ResponseEntity<?> getFacturasByCveVend(String cveVend);
+
+    ResponseEntity<List<FacturaDto>> getFacturasCurrentWeekByVend(String cveVend);
+
     ResponseEntity<FacturaDto> updateFactura(String clave, FacturaDto facturadto);
 
     ResponseEntity<Void> deleteFactura(String clave);
