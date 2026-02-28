@@ -6,11 +6,13 @@ package com.mx.global.project.repository;
 
 import com.mx.global.project.entity.ParFactP01;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 /**
  *
  * @author rodrigo
  */
 public interface ParFactP01Repository extends JpaRepository<ParFactP01, String> {
-    
+    @Query("SELECT MAX(p.cveDoc) FROM ParFactP01 p WHERE p.cveDoc NOT LIKE 'FACT-%' AND p.cveDoc NOT LIKE '%-%'")
+    String obtenerUltimaClaveDoc();
 }

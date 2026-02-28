@@ -22,15 +22,23 @@ public class ParFactP01Controller {
     }
 
     @PostMapping
-    public ResponseEntity<?> createFactura(@RequestBody ParFactP01Dto parFactP01Dto) {
+    public ResponseEntity<?> createFactura(@RequestBody List<ParFactP01Dto> partidasDto) {
         try {
-            System.out.println("Actualizando klakldklasdjaio");
-            articuloService.updatePendiente(parFactP01Dto.getCant(), parFactP01Dto.getCveArt());
-            return parFactP01Service.createFactura(parFactP01Dto);
-        } catch (Exception e) {
-            ErrorResponse errorResponse = new ErrorResponse("Error al crear la factura", e.getMessage());
-            return ResponseEntity.status(500).body(errorResponse);
+            System.out.println("Procesando lista de partidas para el pedido...");
             
+            // 1. Actualizamos el pendiente (stock/apartado) para cada artículo del pedido
+            for (ParFactP01Dto partida : partidasDto) {
+                if (partida.getCveArt() != null && partida.getCant() != null) {
+                    articuloService.updatePendiente(partida.getCant(), partida.getCveArt());
+                }
+            }
+            
+            // 2. Llamamos al nuevo método del servicio que guarda toda la lista junta
+            return parFactP01Service.createPartidasFactura(partidasDto);
+            
+        } catch (Exception e) {
+            ErrorResponse errorResponse = new ErrorResponse("Error al crear las partidas del pedido", e.getMessage());
+            return ResponseEntity.status(500).body(errorResponse);
         }
     }
 

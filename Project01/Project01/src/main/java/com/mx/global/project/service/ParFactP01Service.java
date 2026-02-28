@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 public interface ParFactP01Service {
     
     ResponseEntity<ParFactP01Dto> createFactura(ParFactP01Dto facturadto);
+    ResponseEntity<List<ParFactP01Dto>> createPartidasFactura(List<ParFactP01Dto> partidasDto);
 
     ResponseEntity<List<ParFactP01Dto>> getAllFacturas();
 
