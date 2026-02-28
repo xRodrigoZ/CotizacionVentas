@@ -2,6 +2,7 @@ package com.mx.global.project.controller;
 
 import com.mx.global.project.dto.ErrorResponse;
 import com.mx.global.project.dto.FacturaDto;
+import com.mx.global.project.dto.PedidoRequestDto;
 import com.mx.global.project.service.FacturaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,30 +19,26 @@ public class FacturaController {
     public FacturaController(FacturaService facturaService) {
         this.facturaService = facturaService;
     }
-
+    
     @PostMapping
-    public ResponseEntity<?> createFactura(@RequestBody FacturaDto facturaDto) {
+    public ResponseEntity<?> createPedidoCompleto(@RequestBody PedidoRequestDto pedidoRequest) {
         try {
-            System.out.println(facturaDto);
-            return facturaService.createFactura(facturaDto);
+            // Llamamos al nuevo método que orquestará ambas tablas
+            return facturaService.createPedidoCompleto(pedidoRequest);
 
         } catch (DataIntegrityViolationException ex) {
             String detalle = ex.getMostSpecificCause().getMessage();
             return ResponseEntity.badRequest().body(
-                    new ErrorResponse(
-                            "Error de integridad de datos",
-                            detalle
-                    )
+                    new ErrorResponse("Error de integridad de datos", detalle)
             );
         } catch (Exception ex) {
             return ResponseEntity.status(500).body(
-                    new ErrorResponse(
-                            "Error interno",
-                            ex.getMessage()
-                    )
+                    new ErrorResponse("Error interno al crear el pedido", ex.getMessage())
             );
         }
     }
+    
+    
 
     @GetMapping
     public ResponseEntity<?> getAllFacturas() {

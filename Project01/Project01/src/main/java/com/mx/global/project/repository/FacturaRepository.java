@@ -8,6 +8,7 @@ import com.mx.global.project.entity.Factura;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.time.LocalDateTime;
+import org.springframework.data.jpa.repository.Query;
 
 /**
  *
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
  */
 public interface FacturaRepository extends JpaRepository<Factura, String>{
 
+        
 	List<Factura> findByCveVend(String cveVend);
 
 
@@ -24,5 +26,6 @@ public interface FacturaRepository extends JpaRepository<Factura, String>{
                 LocalDateTime end
         );
 
-    
+        @Query("SELECT MAX(f.cveDoc) FROM Factura f WHERE f.cveDoc NOT LIKE '%-%'")
+        String obtenerUltimaClaveDoc();
 }

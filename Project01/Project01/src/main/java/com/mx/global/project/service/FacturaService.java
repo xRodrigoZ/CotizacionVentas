@@ -5,6 +5,7 @@
 package com.mx.global.project.service;
 
 import com.mx.global.project.dto.FacturaDto;
+import com.mx.global.project.dto.PedidoRequestDto;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 
@@ -27,4 +28,8 @@ public interface FacturaService {
     ResponseEntity<FacturaDto> updateFactura(String clave, FacturaDto facturadto);
 
     ResponseEntity<Void> deleteFactura(String clave);
+    
+    // ... otros métodos ...
+    ResponseEntity<?> createPedidoCompleto(PedidoRequestDto pedidoRequest);
+
 }

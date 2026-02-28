@@ -9,7 +9,7 @@ import com.mx.global.project.repository.ParFactP01Repository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime; // IMPORTANTE: Agregar esta importación
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -43,15 +43,11 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
     @Override
     public ResponseEntity<List<ParFactP01Dto>> createPartidasFactura(List<ParFactP01Dto> partidasDto) {
         
-        // Generamos el folio
-        String nuevaClaveDoc = generarSiguienteClave();
-        int numeroPartida = 1;
+        // Ya no generamos el folio aquí. Confiamos en que el FacturaServiceImpl 
+        // (o el frontend) ya asignó el cveDoc y el numPar a cada DTO de esta lista.
 
         for (ParFactP01Dto partida : partidasDto) {
             
-            partida.setCveDoc(nuevaClaveDoc);
-            partida.setNumPar(numeroPartida++);
-
             // Enriquecemos con los datos reales del ArticuloRepository
             if (partida.getCveArt() != null) {
                 Articulo articulo = articuloRepository.findById(partida.getCveArt())
@@ -119,12 +115,10 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
     }
 
     private void sanitizeDto(ParFactP01Dto dto) {
-        // --- Asignar fecha actual a la versión de sincronización ---
         if (dto.getVersionSinc() == null) {
             dto.setVersionSinc(LocalDateTime.now());
         }
 
-        // Cantidades, precios y costos
         if (dto.getCant() == null) dto.setCant(0.0);
         if (dto.getPxs() == null) dto.setPxs(dto.getCant());
         if (dto.getPrec() == null) dto.setPrec(0.0);
@@ -133,7 +127,6 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
         if (dto.getPrecNeto() == null) dto.setPrecNeto(0.0);
         if (dto.getPreccimp() == null) dto.setPreccimp(dto.getPrec()*1.16);
 
-        // Impuestos
         if (dto.getImpu1() == null) dto.setImpu1(0.0);
         if (dto.getImpu2() == null) dto.setImpu2(0.0);
         if (dto.getImpu3() == null) dto.setImpu3(0.0);
@@ -143,7 +136,6 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
         if (dto.getImpu7() == null) dto.setImpu7(0.0);
         if (dto.getImpu8() == null) dto.setImpu8(0.0);
         
-        // Total de impuestos
         if (dto.getTotimp1() == null) dto.setTotimp1(0.0);
         if (dto.getTotimp2() == null) dto.setTotimp2(0.0);
         if (dto.getTotimp3() == null) dto.setTotimp3(0.0);
@@ -153,7 +145,6 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
         if (dto.getTotimp7() == null) dto.setTotimp7(0.0);
         if (dto.getTotimp8() == null) dto.setTotimp8(0.0);
 
-        // Aplicación de impuestos (Short)
         short defaultShort = 6;
         short defaultShortI = 0;
         if (dto.getImp1Apla() == null) dto.setImp1Apla(defaultShort);
@@ -165,7 +156,6 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
         if (dto.getImp7Apla() == null) dto.setImp7Apla(defaultShort);
         if (dto.getImp8Apla() == null) dto.setImp8Apla(defaultShort);
         
-        // Descuentos, comisiones y apar
         if (dto.getDesc1() == null) dto.setDesc1(0.0);
         if (dto.getDesc2() == null) dto.setDesc2(0.0);
         if (dto.getDesc3() == null) dto.setDesc3(0.0);
@@ -189,26 +179,7 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
         if (dto.getMtoPorc() == null) dto.setMtoPorc(0.0);
         if (dto.getCveEsq() == null) dto.setCveEsq(1);
         
-        // Valores String por defecto
         if (dto.getActInv() == null) dto.setActInv("N");
         if (dto.getImprimir() == null) dto.setImprimir("S");
-    }
-    
-    private String generarSiguienteClave() {
-        String ultimaClave = parFactP01Repository.obtenerUltimaClaveDoc();
-
-        if (ultimaClave == null || ultimaClave.trim().isEmpty()) {
-            return String.format("%20s", "0000000001");
-        }
-
-        try {
-            String claveLimpia = ultimaClave.trim();
-            long numeroSiguiente = Long.parseLong(claveLimpia) + 1;
-            String numeroFormateado = String.format("%010d", numeroSiguiente);
-            return String.format("%20s", numeroFormateado);
-            
-        } catch (NumberFormatException e) {
-            throw new RuntimeException("Error al generar la secuencia del documento. Formato inválido: " + ultimaClave);
-        }
     }
 }
