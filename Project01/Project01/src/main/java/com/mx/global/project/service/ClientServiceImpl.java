@@ -9,12 +9,17 @@ import com.mx.global.project.entity.Client;
 import com.mx.global.project.mapper.ClientMapper;
 import com.mx.global.project.repository.ClientRepository;
 import com.mx.global.project.service.ClientService;
+import java.sql.Timestamp;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import javax.transaction.Transactional;
 import org.springframework.http.MediaType;
 
 @Service
@@ -29,12 +34,115 @@ public class ClientServiceImpl implements ClientService {
         this.clientMapper = clientMapper;
     }
 
+    @Transactional
     @Override
     public ResponseEntity<ClientDto> createClient(ClientDto clientDto) {
+        // 1. Lógica de generación de clave (LLL-000)
+        String prefix = (clientDto.getNombre() != null && clientDto.getNombre().length() >= 3) 
+                        ? clientDto.getNombre().substring(0, 3).toUpperCase() 
+                        : "CLI";
+
+        String lastClave = clientRepository.findMaxClaveByPrefix(prefix + "-");
+        String nextClave;
+
+        if (lastClave == null) {
+            nextClave = prefix + "-001";
+        } else {
+            try {
+                String[] parts = lastClave.split("-");
+                int nextNumber = Integer.parseInt(parts[1]) + 1;
+                nextClave = prefix + "-" + String.format("%03d", nextNumber);
+            } catch (Exception e) {
+                // Fallback por si en Firebird hay un registro basura como "KIL-TEXTO"
+                nextClave = prefix + "-" + (System.currentTimeMillis() % 1000000);
+            }
+        }
+
+        // 2. Mapeo a entidad
         Client client = clientMapper.toEntity(clientDto);
+
+        // --- Lógica de campos dependientes ---
+        client.setClave(nextClave);
+        client.setMatriz(nextClave); // MATRIZ recibe el valor de la clave
+
+        // Campo MAIL: 'S' si tiene correo, 'N' si no
+        if (clientDto.getEmailPred() != null && !clientDto.getEmailPred().trim().isEmpty()) {
+            client.setMail("S");
+        } else {
+            client.setMail("N");
+        }
+
+        // --- Valores por Defecto (Seguridad para ASPEL SAE) ---
+        client.setImprimir("S");
+        client.setNivelSec(0);
+        client.setEnvioSilen("N");
+        client.setConCredito("N");
+        client.setDiasCred(0);
+        client.setLimCred(0.0);
+        client.setSaldo(0.0);
+        client.setUltPagoM(0.0);
+        client.setUltCompM(0.0);
+        client.setVentas(0.0);
+        client.setCveObs(0);
+        client.setTipoEmpresa("M");
+        client.setProspecto("N");
+
+        // Configuración de Impuestos y Descuentos
+        client.setDesImpu1("N");
+        client.setDesImpu2("N");
+        client.setDesImpu3("N");
+        client.setDesImpu4("N");
+        client.setDesImpu5("N");
+        client.setDesImpu6("N");
+        client.setDesImpu7("N");
+        client.setDesImpu8("N");
+        client.setDesPer("N");
+
+        // --- Clonación de Dirección General a Dirección de Envío ---
+        client.setCalleEnvio(client.getCalle());
+        client.setNumIntEnvio(client.getNumInt());
+        client.setNumExtEnvio(client.getNumExt());
+        client.setColoniaEnvio(client.getColonia());
+        client.setLocalidadEnvio(client.getLocalidad());
+        client.setMunicipioEnvio(client.getMunicipio());
+        client.setEstadoEnvio(client.getEstado());
+        client.setPaisEnvio(client.getPais());
+        client.setCodigoEnvio(client.getCodigo());
+
+        // Referencia y Zona de envío requieren no ser nulos
+        client.setReferenciaEnvio(client.getReferDir() != null ? client.getReferDir() : "");
+        client.setCveZonaEnvio(""); 
+
+        // --- Coordenadas y Sincronización ---
+        // Se sincronizan los campos de latitud/longitud con lo recibido del frontend (cruzamientos)
+        try {
+            Double lat = Double.parseDouble(clientDto.getCruzamientos());
+            Double lon = Double.parseDouble(clientDto.getCruzamientos2());
+            client.setLatGeneral(lat);
+            client.setLonGeneral(lon);
+            client.setLatEnvio(lat);
+            client.setLonEnvio(lon);
+        } catch (Exception e) {
+            client.setLatGeneral(0.0);
+            client.setLonGeneral(0.0);
+            client.setLatEnvio(0.0);
+            client.setLonEnvio(0.0);
+        }
+
+        // Generación de UUID estándar para la base de datos
+        client.setUuid(UUID.randomUUID().toString().toUpperCase());
+
+        // Fecha de sincronización actual
+        client.setVersionSinc(new Timestamp(System.currentTimeMillis()));
+
+        // 3. Persistencia
         Client savedClient = clientRepository.save(client);
-        ClientDto savedClientDto = clientMapper.toDto(savedClient);
-        return ResponseEntity.ok(savedClientDto);
+        return ResponseEntity.ok(clientMapper.toDto(savedClient));
+    }
+
+    private String generarClaveFallback(String prefix) {
+        // Retorna un folio basado en milisegundos si la secuencia numérica está rota
+        return prefix + "-" + System.currentTimeMillis() % 1000000;
     }
 
     @Override
