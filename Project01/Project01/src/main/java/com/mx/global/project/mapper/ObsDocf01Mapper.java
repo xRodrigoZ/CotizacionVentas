@@ -8,9 +8,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface ObsDocf01Mapper {
 
-    @Mapping(source = "cveObs", target = "cveObs")
     ObsDocf01Dto toDto(ObsDocf01 obsDocf01);
 
-    @Mapping(source = "cveObs", target = "cveObs")
     ObsDocf01 toEntity(ObsDocf01Dto obsDocf01Dto);
 }

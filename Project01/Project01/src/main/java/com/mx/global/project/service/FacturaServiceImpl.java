@@ -1,12 +1,15 @@
 package com.mx.global.project.service;
 
+import com.mx.global.project.dto.BitaDto;
 import com.mx.global.project.dto.FacturaDto;
 import com.mx.global.project.dto.ErrorResponse;
 import com.mx.global.project.dto.ParFactP01Dto;
 import com.mx.global.project.dto.PedidoRequestDto;
 import com.mx.global.project.entity.Factura;
 import com.mx.global.project.mapper.FacturaMapper;
+import com.mx.global.project.repository.ClientRepository;
 import com.mx.global.project.repository.FacturaRepository;
+import com.mx.global.project.repository.VendorRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -26,14 +29,8 @@ public class FacturaServiceImpl implements FacturaService {
     private final FacturaRepository facturaRepository;
     private final FacturaMapper facturaMapper;
     private final ParFactP01Service parFactP01Service;
-
-    public FacturaServiceImpl(FacturaRepository facturaRepository, 
-                              FacturaMapper facturaMapper,
-                              ParFactP01Service parFactP01Service) {
-        this.facturaRepository = facturaRepository;
-        this.facturaMapper = facturaMapper;
-        this.parFactP01Service = parFactP01Service;
-    }
+    private final BitaService bitaService;
+   
 
     @Override
     public ResponseEntity<FacturaDto> createFactura(FacturaDto facturaDto) {
@@ -44,36 +41,122 @@ public class FacturaServiceImpl implements FacturaService {
         return ResponseEntity.ok(facturaMapper.toDto(saved));
     }
 
+    // Repositorios adicionales para traer datos de Clientes y Vendedores
+    private final ClientRepository clientRepository; 
+    private final VendorRepository vendedorRepository;
+
+    public FacturaServiceImpl(FacturaRepository facturaRepository, 
+                              FacturaMapper facturaMapper,
+                              ParFactP01Service parFactP01Service,
+                              BitaService bitaService,
+                              ClientRepository clientRepository,
+                              VendorRepository vendedorRepository) {
+        this.facturaRepository = facturaRepository;
+        this.facturaMapper = facturaMapper;
+        this.parFactP01Service = parFactP01Service;
+        this.bitaService = bitaService;
+        this.clientRepository = clientRepository;
+        this.vendedorRepository = vendedorRepository;
+    }
+
     @Override
+    @Transactional
     public ResponseEntity<?> createPedidoCompleto(PedidoRequestDto pedidoRequest) {
-        
+
         FacturaDto facturaDto = pedidoRequest.getFactura();
         List<ParFactP01Dto> partidasDto = pedidoRequest.getPartidas();
 
-        // 1. Generar la secuencia oficial del folio basada en FACTP01
+        // 1. Generar la clave y extraer el FOLIO numérico
         String nuevaClaveDoc = generarSiguienteClaveFactura();
         facturaDto.setCveDoc(nuevaClaveDoc);
         
-        // 2. Sanitizar datos de la cabecera
+        // El folio es la parte numérica de la clave (quitando espacios y ceros a la izquierda)
+        Integer folioNumerico = Integer.parseInt(nuevaClaveDoc.trim());
+        facturaDto.setFolio(folioNumerico);
+
+        // 2. Traer datos adicionales del Cliente (USO_CFDI, REG_FISC)
+        clientRepository.findById(facturaDto.getCveClpv()).ifPresent(cliente -> {
+            // Asumiendo que tu entidad Client tiene estos campos de ASPEL
+            facturaDto.setUsoCfdi(cliente.getUsoCfdi()); 
+            facturaDto.setRegFisc(cliente.getRegFiscal());
+        });
+
+        // 3. Traer datos del Vendedor (COM_TOT_PORC)
+        if (facturaDto.getCveVend() != null) {
+            vendedorRepository.findById(facturaDto.getCveVend()).ifPresent(vendedor -> {
+                // Asumiendo que tu entidad Vendedor tiene el campo de comisión
+                facturaDto.setComTotPorc(vendedor.getComi());
+            });
+        }
+
+        // 4. Calcular importe total y generar Bitácora
+        Double importeTotal = (facturaDto.getImporte() != null) ? facturaDto.getImporte() : 0.0;
+        String observacionFormateada = generarObservacionBita(nuevaClaveDoc, importeTotal);
+
+        // Registro en Bitácora (Formato ASPEL SAE 2.5)
+        BitaDto nuevaBita = new BitaDto(
+            null, 
+            facturaDto.getCveClpv(), 
+            "_SAE_", 
+            "    4", 
+            LocalDateTime.now(), 
+            (short) 0, 
+            observacionFormateada, 
+            "F", 
+            "SISTEMA"
+        );
+
+        ResponseEntity<BitaDto> bitaResponse = bitaService.createBita(nuevaBita);
+        if (bitaResponse.getStatusCode().is2xxSuccessful() && bitaResponse.getBody() != null) {
+            facturaDto.setCveBita(bitaResponse.getBody().getCveBita());
+        }
+
+        // 5. Sanitizar y guardar la Factura
         sanitizeFactura(facturaDto);
-        
-        // 3. Guardar la cabecera (FACTP01)
         Factura facturaEntity = facturaMapper.toEntity(facturaDto);
         Factura savedFactura = facturaRepository.save(facturaEntity);
-        FacturaDto savedFacturaDto = facturaMapper.toDto(savedFactura);
 
-        // 4. Preparar las partidas enlazándolas con la cabecera
+        // 6. Guardar Partidas
         int numeroPartida = 1;
         for (ParFactP01Dto partida : partidasDto) {
+            // Vinculamos la partida con el ID de la factura que generamos arriba
             partida.setCveDoc(nuevaClaveDoc); 
+
+            // Asignamos el número de renglón (1, 2, 3...)
             partida.setNumPar(numeroPartida++);
         }
-        
-        // 5. Llamamos al servicio de partidas para guardarlas
+
+        // Llamamos al método correcto de tu interfaz ParFactP01Service
         parFactP01Service.createPartidasFactura(partidasDto);
 
-        return ResponseEntity.ok(savedFacturaDto);
+        return ResponseEntity.ok(facturaMapper.toDto(savedFactura));
     }
+
+    private String generarObservacionBita(String claveDoc, Double importe) {
+        String numeroLimpio = claveDoc.trim(); 
+        // Formato: 20 espacios a la derecha con el número de 10 dígitos
+        String numeroPadeado = String.format("%20s", String.format("%010d", Long.parseLong(numeroLimpio)));
+        String importeFormateado = String.format("%.5f", (importe != null) ? importe : 0.0);
+
+        return "No. [" + numeroPadeado + " ] $ " + importeFormateado;
+    }
+
+    private String generarSiguienteClaveFactura() {
+        String ultimaClave = facturaRepository.obtenerUltimaClaveDoc();
+
+        if (ultimaClave == null || ultimaClave.trim().isEmpty()) {
+            return String.format("%20s", "0000000001");
+        }
+        try {
+            // Limpia la clave de cualquier formato extraño para el incremento
+            String soloNumeros = ultimaClave.replaceAll("[^0-9]", "");
+            long numeroSiguiente = Long.parseLong(soloNumeros) + 1;
+            return String.format("%20s", String.format("%010d", numeroSiguiente));
+        } catch (NumberFormatException e) {
+            throw new RuntimeException("Error al generar secuencia en Factura.");
+        }
+    }
+
 
     @Override
     public ResponseEntity<List<FacturaDto>> getAllFacturas() {
@@ -155,6 +238,24 @@ public class FacturaServiceImpl implements FacturaService {
     
     private void sanitizeFactura(FacturaDto dto) {
         // Generar la fecha y hora actual en el formato requerido para VERSION SINC
+        
+        if (dto.getDesTot() == null) dto.setDesTot(0.0);
+        if (dto.getVersionSinc() == null) {
+            dto.setVersionSinc(LocalDateTime.now());
+        }
+
+        if (dto.getFechaEnt() == null) dto.setFechaEnt(dto.getFechaVen());
+
+        if (dto.getCanTot() == null) dto.setCanTot(0.0);
+
+        if (dto.getStatus() == null) dto.setStatus("E"); 
+        if (dto.getTipDoc() == null) dto.setTipDoc("P"); 
+        if (dto.getCondicion() == null) dto.setCondicion("efectivo");
+        
+        // Si no se asignó en el paso de bitácora, poner valor por defecto
+        if (dto.getCveBita() == null) dto.setCveBita(999999);
+        
+        
         if (dto.getVersionSinc() == null) {
             dto.setVersionSinc(LocalDateTime.now());
         }
@@ -202,26 +303,22 @@ public class FacturaServiceImpl implements FacturaService {
         if (dto.getContado()== null) dto.setContado("");
         if (dto.getCveBita()== null) dto.setCveBita(999999);
         dto.setBloq("N");
-        dto.setFormaEnvio("A");
+        dto.setFormaEnvio("I");
         dto.setDesFinPorc(0.0);
         dto.setDesTotPorc(0.0);
+        if (dto.getRegFisc() == null) dto.setRegFisc("");
+        if (dto.getUsoCfdi() == null) dto.setUsoCfdi("");
+        if (dto.getFormaDePagoSat() == null) dto.setFormaDePagoSat("");
+        if (dto.getTipFac() == null) dto.setTipFac("P");
+        
+        if (dto.getNumCtaPago()== null) dto.setNumCtaPago("");
+        if (dto.getTipDocAnt() == null) dto.setTipDocAnt("");
+        if (dto.getDocAnt() == null) dto.setDocAnt("");
         if (dto.getDesFin() == null) dto.setDesFin(0.0);
         
         
         // ... Agrega otros campos específicos de FACTP01 que necesiten validación ...
     }
 
-    private String generarSiguienteClaveFactura() {
-        String ultimaClave = facturaRepository.obtenerUltimaClaveDoc();
-
-        if (ultimaClave == null || ultimaClave.trim().isEmpty()) {
-            return String.format("%20s", "0000000001");
-        }
-        try {
-            long numeroSiguiente = Long.parseLong(ultimaClave.trim()) + 1;
-            return String.format("%20s", String.format("%010d", numeroSiguiente));
-        } catch (NumberFormatException e) {
-            throw new RuntimeException("Error al generar secuencia en Factura. Formato inválido.");
-        }
-    }
+    
 }
