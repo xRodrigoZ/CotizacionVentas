@@ -13,6 +13,8 @@ import java.sql.Timestamp;
 @Builder
 public class Client {
 
+    
+    
     @Id
     @Column(name = "CLAVE", length = 10, nullable = false)
     private String clave;
@@ -1059,6 +1061,110 @@ public class Client {
     public void setNombreComercial(String nombreComercial) {
         this.nombreComercial = nombreComercial;
     }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Client{");
+        sb.append("clave=").append(clave);
+        sb.append(", status=").append(status);
+        sb.append(", nombre=").append(nombre);
+        sb.append(", rfc=").append(rfc);
+        sb.append(", calle=").append(calle);
+        sb.append(", numInt=").append(numInt);
+        sb.append(", numExt=").append(numExt);
+        sb.append(", cruzamientos=").append(cruzamientos);
+        sb.append(", cruzamientos2=").append(cruzamientos2);
+        sb.append(", colonia=").append(colonia);
+        sb.append(", codigo=").append(codigo);
+        sb.append(", localidad=").append(localidad);
+        sb.append(", municipio=").append(municipio);
+        sb.append(", estado=").append(estado);
+        sb.append(", pais=").append(pais);
+        sb.append(", nacionalidad=").append(nacionalidad);
+        sb.append(", referDir=").append(referDir);
+        sb.append(", telefono=").append(telefono);
+        sb.append(", clasific=").append(clasific);
+        sb.append(", fax=").append(fax);
+        sb.append(", pagWeb=").append(pagWeb);
+        sb.append(", curp=").append(curp);
+        sb.append(", cveZona=").append(cveZona);
+        sb.append(", imprimir=").append(imprimir);
+        sb.append(", mail=").append(mail);
+        sb.append(", nivelSec=").append(nivelSec);
+        sb.append(", envioSilen=").append(envioSilen);
+        sb.append(", emailPred=").append(emailPred);
+        sb.append(", diaRev=").append(diaRev);
+        sb.append(", diaPago=").append(diaPago);
+        sb.append(", conCredito=").append(conCredito);
+        sb.append(", diasCred=").append(diasCred);
+        sb.append(", limCred=").append(limCred);
+        sb.append(", saldo=").append(saldo);
+        sb.append(", listaPrec=").append(listaPrec);
+        sb.append(", cveBita=").append(cveBita);
+        sb.append(", ultPagoD=").append(ultPagoD);
+        sb.append(", ultPagoM=").append(ultPagoM);
+        sb.append(", ultPagoF=").append(ultPagoF);
+        sb.append(", descuento=").append(descuento);
+        sb.append(", ultVentaD=").append(ultVentaD);
+        sb.append(", ultCompM=").append(ultCompM);
+        sb.append(", fchUltCom=").append(fchUltCom);
+        sb.append(", ventas=").append(ventas);
+        sb.append(", cveVend=").append(cveVend);
+        sb.append(", cveObs=").append(cveObs);
+        sb.append(", tipoEmpresa=").append(tipoEmpresa);
+        sb.append(", matriz=").append(matriz);
+        sb.append(", prospecto=").append(prospecto);
+        sb.append(", calleEnvio=").append(calleEnvio);
+        sb.append(", numIntEnvio=").append(numIntEnvio);
+        sb.append(", numExtEnvio=").append(numExtEnvio);
+        sb.append(", cruzamientosEnvio=").append(cruzamientosEnvio);
+        sb.append(", cruzamientosEnvio2=").append(cruzamientosEnvio2);
+        sb.append(", coloniaEnvio=").append(coloniaEnvio);
+        sb.append(", localidadEnvio=").append(localidadEnvio);
+        sb.append(", municipioEnvio=").append(municipioEnvio);
+        sb.append(", estadoEnvio=").append(estadoEnvio);
+        sb.append(", paisEnvio=").append(paisEnvio);
+        sb.append(", codigoEnvio=").append(codigoEnvio);
+        sb.append(", cveZonaEnvio=").append(cveZonaEnvio);
+        sb.append(", referenciaEnvio=").append(referenciaEnvio);
+        sb.append(", cuentaContable=").append(cuentaContable);
+        sb.append(", addendaF=").append(addendaF);
+        sb.append(", addendaD=").append(addendaD);
+        sb.append(", namespace=").append(namespace);
+        sb.append(", metodoDePago=").append(metodoDePago);
+        sb.append(", numCtaPago=").append(numCtaPago);
+        sb.append(", modelo=").append(modelo);
+        sb.append(", desImpu1=").append(desImpu1);
+        sb.append(", desImpu2=").append(desImpu2);
+        sb.append(", desImpu3=").append(desImpu3);
+        sb.append(", desImpu4=").append(desImpu4);
+        sb.append(", desImpu5=").append(desImpu5);
+        sb.append(", desImpu6=").append(desImpu6);
+        sb.append(", desImpu7=").append(desImpu7);
+        sb.append(", desImpu8=").append(desImpu8);
+        sb.append(", desPer=").append(desPer);
+        sb.append(", latGeneral=").append(latGeneral);
+        sb.append(", lonGeneral=").append(lonGeneral);
+        sb.append(", latEnvio=").append(latEnvio);
+        sb.append(", lonEnvio=").append(lonEnvio);
+        sb.append(", uuid=").append(uuid);
+        sb.append(", versionSinc=").append(versionSinc);
+        sb.append(", usoCfdi=").append(usoCfdi);
+        sb.append(", cvePaisSat=").append(cvePaisSat);
+        sb.append(", numIdRegFiscal=").append(numIdRegFiscal);
+        sb.append(", formaDePagoSat=").append(formaDePagoSat);
+        sb.append(", addendaG=").append(addendaG);
+        sb.append(", addendaE=").append(addendaE);
+        sb.append(", addendaT=").append(addendaT);
+        sb.append(", ubicacionR=").append(ubicacionR);
+        sb.append(", regFiscal=").append(regFiscal);
+        sb.append(", valRfc=").append(valRfc);
+        sb.append(", nombreComercial=").append(nombreComercial);
+        sb.append('}');
+        return sb.toString();
+    }
+    
     
 
 

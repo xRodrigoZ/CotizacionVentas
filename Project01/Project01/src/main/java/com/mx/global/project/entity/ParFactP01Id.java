@@ -6,6 +6,13 @@ import java.util.Objects;
 
 public class ParFactP01Id implements Serializable {
 
+    public ParFactP01Id(String cveDoc, Integer numPar) {
+        this.cveDoc = cveDoc;
+        this.numPar = numPar;
+    }
+    
+    
+
     @Column(name = "CVE_DOC", length = 20)
     private String cveDoc;
 

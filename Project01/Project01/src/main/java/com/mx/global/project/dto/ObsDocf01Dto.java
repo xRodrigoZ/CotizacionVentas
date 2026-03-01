@@ -5,6 +5,14 @@ import java.io.Serializable;
 
 public class ObsDocf01Dto implements Serializable {
 
+    public ObsDocf01Dto(Integer cveObs, String strObs) {
+        this.cveObs = cveObs;
+        this.strObs = strObs;
+    }
+
+    
+    
+    
     @NotNull
     private Integer cveObs;
 

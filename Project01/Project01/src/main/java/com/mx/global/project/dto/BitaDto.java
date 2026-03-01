@@ -46,6 +46,8 @@ public class BitaDto {
         this.nomUsuario = nomUsuario;
 
     }
+    
+    
 
     public Integer getCveBita() {
         return cveBita;

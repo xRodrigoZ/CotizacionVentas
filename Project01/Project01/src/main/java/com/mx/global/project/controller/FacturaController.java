@@ -23,7 +23,6 @@ public class FacturaController {
     @PostMapping
     public ResponseEntity<?> createPedidoCompleto(@RequestBody PedidoRequestDto pedidoRequest) {
         try {
-            // Llamamos al nuevo método que orquestará ambas tablas
             return facturaService.createPedidoCompleto(pedidoRequest);
 
         } catch (DataIntegrityViolationException ex) {

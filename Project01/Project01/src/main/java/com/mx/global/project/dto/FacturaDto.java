@@ -15,6 +15,9 @@ public class FacturaDto implements Serializable {
         this.canTot = canTot;
         this.rfc = rfc;
     }
+    
+    
+    
 
     @Override
     public String toString() {

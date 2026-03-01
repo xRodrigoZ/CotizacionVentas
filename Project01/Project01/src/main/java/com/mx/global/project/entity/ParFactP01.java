@@ -14,6 +14,75 @@ import lombok.Data;
 @IdClass(ParFactP01Id.class) 
 public class ParFactP01 {
 
+    public ParFactP01(String cveDoc, Integer numPar, String cveArt, Double cant, Double pxs, Double prec, Double cost, Double impu1, Double impu2, Double impu3, Double impu4, Double impu5, Double impu6, Double impu7, Double impu8, Short imp1Apla, Short imp2Apla, Short imp3Apla, Short imp4Apla, Short imp5Apla, Short imp6Apla, Short imp7Apla, Short imp8Apla, Double totimp1, Double totimp2, Double totimp3, Double totimp4, Double totimp5, Double totimp6, Double totimp7, Double totimp8, Double desc1, Double desc2, Double desc3, Double comi, Double apar, String actInv, Integer numAlm, String politApli, Double tipCam, String uniVenta, String tipoProd, Integer cveObs, Integer regSerie, Integer eLtpd, String tipoElem, Integer numMov, Double totPartida, String imprimir, String manIeps, Integer aplManImp, Double cuotaIeps, String aplManIeps, Double mtoPorc, Double mtoCuota, Integer cveEsq, String descrArt, String uuid, LocalDateTime versionSinc, Double precNeto, String idRelacion, String cveProdserv, String cveUnidad, Double preccimp) {
+        this.cveDoc = cveDoc;
+        this.numPar = numPar;
+        this.cveArt = cveArt;
+        this.cant = cant;
+        this.pxs = pxs;
+        this.prec = prec;
+        this.cost = cost;
+        this.impu1 = impu1;
+        this.impu2 = impu2;
+        this.impu3 = impu3;
+        this.impu4 = impu4;
+        this.impu5 = impu5;
+        this.impu6 = impu6;
+        this.impu7 = impu7;
+        this.impu8 = impu8;
+        this.imp1Apla = imp1Apla;
+        this.imp2Apla = imp2Apla;
+        this.imp3Apla = imp3Apla;
+        this.imp4Apla = imp4Apla;
+        this.imp5Apla = imp5Apla;
+        this.imp6Apla = imp6Apla;
+        this.imp7Apla = imp7Apla;
+        this.imp8Apla = imp8Apla;
+        this.totimp1 = totimp1;
+        this.totimp2 = totimp2;
+        this.totimp3 = totimp3;
+        this.totimp4 = totimp4;
+        this.totimp5 = totimp5;
+        this.totimp6 = totimp6;
+        this.totimp7 = totimp7;
+        this.totimp8 = totimp8;
+        this.desc1 = desc1;
+        this.desc2 = desc2;
+        this.desc3 = desc3;
+        this.comi = comi;
+        this.apar = apar;
+        this.actInv = actInv;
+        this.numAlm = numAlm;
+        this.politApli = politApli;
+        this.tipCam = tipCam;
+        this.uniVenta = uniVenta;
+        this.tipoProd = tipoProd;
+        this.cveObs = cveObs;
+        this.regSerie = regSerie;
+        this.eLtpd = eLtpd;
+        this.tipoElem = tipoElem;
+        this.numMov = numMov;
+        this.totPartida = totPartida;
+        this.imprimir = imprimir;
+        this.manIeps = manIeps;
+        this.aplManImp = aplManImp;
+        this.cuotaIeps = cuotaIeps;
+        this.aplManIeps = aplManIeps;
+        this.mtoPorc = mtoPorc;
+        this.mtoCuota = mtoCuota;
+        this.cveEsq = cveEsq;
+        this.descrArt = descrArt;
+        this.uuid = uuid;
+        this.versionSinc = versionSinc;
+        this.precNeto = precNeto;
+        this.idRelacion = idRelacion;
+        this.cveProdserv = cveProdserv;
+        this.cveUnidad = cveUnidad;
+        this.preccimp = preccimp;
+    }
+    
+    
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

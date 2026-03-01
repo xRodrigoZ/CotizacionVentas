@@ -12,6 +12,77 @@ import lombok.Data;
 @Data
 public class Factura {
 
+    public Factura(String cveDoc, String tipDoc, String cveClpv, String status, Integer datMostr, String cveVend, String cvePedi, LocalDateTime fechaDoc, LocalDateTime fechaEnt, LocalDateTime fechaVen, LocalDateTime fechaCancela, Double canTot, Double impTot1, Double impTot2, Double impTot3, Double impTot4, Double impTot5, Double impTot6, Double impTot7, Double impTot8, Double desTot, Double desFin, Double comTot, String condicion, Integer cveObs, Integer numAlma, String actCxc, String actCoi, String enlazado, String tipDocE, Integer numMoned, Double tipCamb, Integer numPagos, LocalDateTime fechaElab, Double primerPago, String rfc, Integer ctlPol, String escfd, Integer autoriza, String serie, Integer folio, String autoAnio, Integer datEnvio, String contado, Integer cveBita, String bloq, String formaEnvio, Double desFinPorc, Double desTotPorc, Double importe, Double comTotPorc, String metodoDePago, String numCtaPago, String tipDocAnt, String docAnt, String tipDocSig, String docSig, String uuid, LocalDateTime versionSinc, String formaDePagoSat, String usoCfdi, Integer numAlmDes, String tipTraslado, String tipFac, String regFisc) {
+        this.cveDoc = cveDoc;
+        this.tipDoc = tipDoc;
+        this.cveClpv = cveClpv;
+        this.status = status;
+        this.datMostr = datMostr;
+        this.cveVend = cveVend;
+        this.cvePedi = cvePedi;
+        this.fechaDoc = fechaDoc;
+        this.fechaEnt = fechaEnt;
+        this.fechaVen = fechaVen;
+        this.fechaCancela = fechaCancela;
+        this.canTot = canTot;
+        this.impTot1 = impTot1;
+        this.impTot2 = impTot2;
+        this.impTot3 = impTot3;
+        this.impTot4 = impTot4;
+        this.impTot5 = impTot5;
+        this.impTot6 = impTot6;
+        this.impTot7 = impTot7;
+        this.impTot8 = impTot8;
+        this.desTot = desTot;
+        this.desFin = desFin;
+        this.comTot = comTot;
+        this.condicion = condicion;
+        this.cveObs = cveObs;
+        this.numAlma = numAlma;
+        this.actCxc = actCxc;
+        this.actCoi = actCoi;
+        this.enlazado = enlazado;
+        this.tipDocE = tipDocE;
+        this.numMoned = numMoned;
+        this.tipCamb = tipCamb;
+        this.numPagos = numPagos;
+        this.fechaElab = fechaElab;
+        this.primerPago = primerPago;
+        this.rfc = rfc;
+        this.ctlPol = ctlPol;
+        this.escfd = escfd;
+        this.autoriza = autoriza;
+        this.serie = serie;
+        this.folio = folio;
+        this.autoAnio = autoAnio;
+        this.datEnvio = datEnvio;
+        this.contado = contado;
+        this.cveBita = cveBita;
+        this.bloq = bloq;
+        this.formaEnvio = formaEnvio;
+        this.desFinPorc = desFinPorc;
+        this.desTotPorc = desTotPorc;
+        this.importe = importe;
+        this.comTotPorc = comTotPorc;
+        this.metodoDePago = metodoDePago;
+        this.numCtaPago = numCtaPago;
+        this.tipDocAnt = tipDocAnt;
+        this.docAnt = docAnt;
+        this.tipDocSig = tipDocSig;
+        this.docSig = docSig;
+        this.uuid = uuid;
+        this.versionSinc = versionSinc;
+        this.formaDePagoSat = formaDePagoSat;
+        this.usoCfdi = usoCfdi;
+        this.numAlmDes = numAlmDes;
+        this.tipTraslado = tipTraslado;
+        this.tipFac = tipFac;
+        this.regFisc = regFisc;
+    }
+
+    
+    
+
     @Id
     @Column(name = "CVE_DOC", length = 20, nullable = false)
     private String cveDoc;
@@ -207,6 +278,10 @@ public class Factura {
 
     @Column(name = "REG_FISC", length = 4)
     private String regFisc;
+
+    public Factura() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 
     public String getCveDoc() {
         return cveDoc;
