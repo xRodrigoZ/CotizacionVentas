@@ -4,7 +4,7 @@ import com.mx.global.project.dto.ParFactP01Dto;
 import com.mx.global.project.entity.Articulo;
 import com.mx.global.project.entity.ParFactP01;
 import com.mx.global.project.mapper.ParFactP01Mapper;
-import com.mx.global.project.repository.ArticuloRepository;
+// import com.mx.global.project.repository.ArticuloRepository; // Ya no inyectamos el repositorio directo
 import com.mx.global.project.repository.ParFactP01Repository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -21,14 +21,14 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
 
     private final ParFactP01Repository parFactP01Repository;
     private final ParFactP01Mapper parFactP01Mapper;
-    private final ArticuloRepository articuloRepository;
+    private final ArticuloService articuloService; // <-- Inyectamos el servicio
 
     public ParFactP01ServiceImpl(ParFactP01Repository parFactP01Repository, 
                                  ParFactP01Mapper parFactP01Mapper,
-                                 ArticuloRepository articuloRepository) {
+                                 ArticuloService articuloService) { // <-- Actualizado el constructor
         this.parFactP01Repository = parFactP01Repository;
         this.parFactP01Mapper = parFactP01Mapper;
-        this.articuloRepository = articuloRepository;
+        this.articuloService = articuloService;
     }
 
     @Override
@@ -43,20 +43,27 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
     @Override
     public ResponseEntity<List<ParFactP01Dto>> createPartidasFactura(List<ParFactP01Dto> partidasDto) {
         
-        // Ya no generamos el folio aquí. Confiamos en que el FacturaServiceImpl 
-        // (o el frontend) ya asignó el cveDoc y el numPar a cada DTO de esta lista.
-
         for (ParFactP01Dto partida : partidasDto) {
             
-            // Enriquecemos con los datos reales del ArticuloRepository
+            // Enriquecemos con los datos reales usando el servicio
             if (partida.getCveArt() != null) {
-                Articulo articulo = articuloRepository.findById(partida.getCveArt())
-                    .orElseThrow(() -> new RuntimeException("El artículo " + partida.getCveArt() + " no existe."));
+                // Obtenemos el artículo a través del DTO que devuelve el servicio
+                var articuloResponse = articuloService.getArticuloByClave(partida.getCveArt());
                 
-                // Asignamos costo y las claves del SAT
-                partida.setCost(articulo.getCostoProm());
-                partida.setCveProdserv(articulo.getCveProdserv()); 
-                partida.setCveUnidad(articulo.getCveUnidad()); 
+                if (articuloResponse.getStatusCode().is2xxSuccessful() && articuloResponse.getBody() != null) {
+                    var articulo = articuloResponse.getBody();
+                    
+                    // Asignamos costo y las claves del SAT
+                    partida.setCost(articulo.getCostoProm());
+                    partida.setCveProdserv(articulo.getCveProdserv()); 
+                    partida.setCveUnidad(articulo.getCveUnidad()); 
+
+                    // --- AQUÍ LLAMAMOS AL MÉTODO PARA ACTUALIZAR EL PENDIENTE ---
+                    Double cantidadComprada = partida.getCant() != null ? partida.getCant() : 0.0;
+                    articuloService.updatePendiente(cantidadComprada, partida.getCveArt());
+                } else {
+                    throw new RuntimeException("El artículo " + partida.getCveArt() + " no pudo ser procesado.");
+                }
             }
 
             // Limpiamos nulos y asignamos fecha de versión
@@ -115,6 +122,7 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
     }
 
     private void sanitizeDto(ParFactP01Dto dto) {
+        // ... (Tu código de sanitización original permanece intacto) ...
         if (dto.getVersionSinc() == null) {
             dto.setVersionSinc(LocalDateTime.now());
         }

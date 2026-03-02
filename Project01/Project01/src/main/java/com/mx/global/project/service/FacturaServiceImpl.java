@@ -30,7 +30,7 @@ public class FacturaServiceImpl implements FacturaService {
     private final FacturaMapper facturaMapper;
     private final ParFactP01Service parFactP01Service;
     private final BitaService bitaService;
-   
+    private final ObsDocf01Service obsService;
 
     @Override
     public ResponseEntity<FacturaDto> createFactura(FacturaDto facturaDto) {
@@ -50,13 +50,15 @@ public class FacturaServiceImpl implements FacturaService {
                               ParFactP01Service parFactP01Service,
                               BitaService bitaService,
                               ClientRepository clientRepository,
-                              VendorRepository vendedorRepository) {
+                              VendorRepository vendedorRepository,
+                              ObsDocf01Service obsService) { // Añadido aquí
         this.facturaRepository = facturaRepository;
         this.facturaMapper = facturaMapper;
         this.parFactP01Service = parFactP01Service;
         this.bitaService = bitaService;
         this.clientRepository = clientRepository;
         this.vendedorRepository = vendedorRepository;
+        this.obsService = obsService;
     }
 
     @Override
@@ -70,30 +72,30 @@ public class FacturaServiceImpl implements FacturaService {
         String nuevaClaveDoc = generarSiguienteClaveFactura();
         facturaDto.setCveDoc(nuevaClaveDoc);
         
-        // El folio es la parte numérica de la clave (quitando espacios y ceros a la izquierda)
         Integer folioNumerico = Integer.parseInt(nuevaClaveDoc.trim());
         facturaDto.setFolio(folioNumerico);
 
-        // 2. Traer datos adicionales del Cliente (USO_CFDI, REG_FISC)
+        // 2. Traer datos adicionales del Cliente
         clientRepository.findById(facturaDto.getCveClpv()).ifPresent(cliente -> {
-            // Asumiendo que tu entidad Client tiene estos campos de ASPEL
             facturaDto.setUsoCfdi(cliente.getUsoCfdi()); 
             facturaDto.setRegFisc(cliente.getRegFiscal());
         });
 
-        // 3. Traer datos del Vendedor (COM_TOT_PORC)
+        // 3. Traer datos del Vendedor
         if (facturaDto.getCveVend() != null) {
             vendedorRepository.findById(facturaDto.getCveVend()).ifPresent(vendedor -> {
-                // Asumiendo que tu entidad Vendedor tiene el campo de comisión
                 facturaDto.setComTotPorc(vendedor.getComi());
             });
         }
 
-        // 4. Calcular importe total y generar Bitácora
+        // 4. Procesar Observaciones
+        Integer cveObsGenerada = obsService.saveObservacion(pedidoRequest.getObservacionesTexto());
+        facturaDto.setCveObs(cveObsGenerada);
+
+        // 5. Calcular importe total y generar Bitácora
         Double importeTotal = (facturaDto.getImporte() != null) ? facturaDto.getImporte() : 0.0;
         String observacionFormateada = generarObservacionBita(nuevaClaveDoc, importeTotal);
 
-        // Registro en Bitácora (Formato ASPEL SAE 2.5)
         BitaDto nuevaBita = new BitaDto(
             null, 
             facturaDto.getCveClpv(), 
@@ -111,22 +113,17 @@ public class FacturaServiceImpl implements FacturaService {
             facturaDto.setCveBita(bitaResponse.getBody().getCveBita());
         }
 
-        // 5. Sanitizar y guardar la Factura
+        // 6. Sanitizar y guardar la Factura
         sanitizeFactura(facturaDto);
         Factura facturaEntity = facturaMapper.toEntity(facturaDto);
         Factura savedFactura = facturaRepository.save(facturaEntity);
 
-        // 6. Guardar Partidas
+        // 7. Guardar Partidas
         int numeroPartida = 1;
         for (ParFactP01Dto partida : partidasDto) {
-            // Vinculamos la partida con el ID de la factura que generamos arriba
             partida.setCveDoc(nuevaClaveDoc); 
-
-            // Asignamos el número de renglón (1, 2, 3...)
             partida.setNumPar(numeroPartida++);
         }
-
-        // Llamamos al método correcto de tu interfaz ParFactP01Service
         parFactP01Service.createPartidasFactura(partidasDto);
 
         return ResponseEntity.ok(facturaMapper.toDto(savedFactura));

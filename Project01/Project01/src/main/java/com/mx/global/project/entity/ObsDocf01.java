@@ -16,4 +16,22 @@ public class ObsDocf01 implements Serializable {
 
     @Column(name = "STR_OBS", length = 255)
     private String strObs;
+
+    public Integer getCveObs() {
+        return cveObs;
+    }
+
+    public void setCveObs(Integer cveObs) {
+        this.cveObs = cveObs;
+    }
+
+    public String getStrObs() {
+        return strObs;
+    }
+
+    public void setStrObs(String strObs) {
+        this.strObs = strObs;
+    }
+    
+    
 }

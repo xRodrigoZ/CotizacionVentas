@@ -13,6 +13,11 @@ public class PedidoRequestDto {
     @Size(min = 1, message = "El pedido debe contener al menos una partida")
     private List<ParFactP01Dto> partidas;
 
+    // Agregamos un campo simple para el texto de la observación
+    @Size(max = 255, message = "La observación no puede exceder los 255 caracteres")
+    private String observacionesTexto;
+
+    
     // Getters y Setters
     public FacturaDto getFactura() {
         return factura;
@@ -28,5 +33,13 @@ public class PedidoRequestDto {
 
     public void setPartidas(List<ParFactP01Dto> partidas) {
         this.partidas = partidas;
+    }
+
+    public String getObservacionesTexto() {
+        return observacionesTexto;
+    }
+
+    public void setObservacionesTexto(String observacionesTexto) {
+        this.observacionesTexto = observacionesTexto;
     }
 }
