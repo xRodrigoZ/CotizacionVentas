@@ -1,6 +1,7 @@
 package com.mx.global.project.service;
 
 import com.mx.global.project.dto.BitaDto;
+import com.mx.global.project.dto.DoctosigfDto;
 import com.mx.global.project.dto.FacturaDto;
 import com.mx.global.project.dto.ErrorResponse;
 import com.mx.global.project.dto.ParFactP01Dto;
@@ -21,6 +22,7 @@ import java.time.DayOfWeek;
 import javax.transaction.Transactional;
 import java.time.temporal.TemporalAdjusters;
 import java.time.format.DateTimeFormatter; // Importación añadida para el formato de fecha
+import java.util.ArrayList;
 
 @Service
 @Transactional
@@ -31,6 +33,27 @@ public class FacturaServiceImpl implements FacturaService {
     private final ParFactP01Service parFactP01Service;
     private final BitaService bitaService;
     private final ObsDocf01Service obsService;
+    private final DoctosigfService doctosigfService; // Inyección añadida
+    private final ClientRepository clientRepository; 
+    private final VendorRepository vendedorRepository;
+
+    public FacturaServiceImpl(FacturaRepository facturaRepository, 
+                              FacturaMapper facturaMapper,
+                              ParFactP01Service parFactP01Service,
+                              BitaService bitaService,
+                              ClientRepository clientRepository,
+                              VendorRepository vendedorRepository,
+                              ObsDocf01Service obsService,
+                              DoctosigfService doctosigfService) { // Añadido al constructor
+        this.facturaRepository = facturaRepository;
+        this.facturaMapper = facturaMapper;
+        this.parFactP01Service = parFactP01Service;
+        this.bitaService = bitaService;
+        this.clientRepository = clientRepository;
+        this.vendedorRepository = vendedorRepository;
+        this.obsService = obsService;
+        this.doctosigfService = doctosigfService;
+    }
 
     @Override
     public ResponseEntity<FacturaDto> createFactura(FacturaDto facturaDto) {
@@ -41,25 +64,8 @@ public class FacturaServiceImpl implements FacturaService {
         return ResponseEntity.ok(facturaMapper.toDto(saved));
     }
 
-    // Repositorios adicionales para traer datos de Clientes y Vendedores
-    private final ClientRepository clientRepository; 
-    private final VendorRepository vendedorRepository;
-
-    public FacturaServiceImpl(FacturaRepository facturaRepository, 
-                              FacturaMapper facturaMapper,
-                              ParFactP01Service parFactP01Service,
-                              BitaService bitaService,
-                              ClientRepository clientRepository,
-                              VendorRepository vendedorRepository,
-                              ObsDocf01Service obsService) { // Añadido aquí
-        this.facturaRepository = facturaRepository;
-        this.facturaMapper = facturaMapper;
-        this.parFactP01Service = parFactP01Service;
-        this.bitaService = bitaService;
-        this.clientRepository = clientRepository;
-        this.vendedorRepository = vendedorRepository;
-        this.obsService = obsService;
-    }
+    
+   
 
     @Override
     @Transactional
@@ -125,6 +131,35 @@ public class FacturaServiceImpl implements FacturaService {
             partida.setNumPar(numeroPartida++);
         }
         parFactP01Service.createPartidasFactura(partidasDto);
+
+        // --- 8. NUEVO: Crear Enlaces en DOCTOSIGF ---
+        // Solo aplica si este documento se originó a partir de otro (ej. de Cotización a Pedido)
+        if (facturaDto.getDocAnt() != null && !facturaDto.getDocAnt().trim().isEmpty()) {
+            
+            List<DoctosigfDto> enlaces = new ArrayList<>();
+            
+            for (ParFactP01Dto partida : partidasDto) {
+                DoctosigfDto enlace = new DoctosigfDto();
+                
+                // Datos del Origen
+                enlace.setTipoDoc(facturaDto.getTipDocAnt()); // Ej. 'C'
+                enlace.setCveDoc(facturaDto.getDocAnt());     // Ej. '    0000000015'
+                enlace.setPartida(partida.getNumPar());       // Asumiendo relación 1:1 en los renglones
+                
+                // Datos del Destino (El documento que estamos creando)
+                enlace.setTipoDocE(facturaDto.getTipDoc());   // Ej. 'P'
+                enlace.setCveDocE(nuevaClaveDoc);             // Ej. '    0000000016'
+                enlace.setPartE(partida.getNumPar());         // Renglón actual
+                
+                // Configuración SAE
+                enlace.setAntSig("S"); // 'S' de Siguiente (trazabilidad hacia adelante)
+                enlace.setCantE(partida.getCant() != null ? partida.getCant() : 0.0);
+                
+                enlaces.add(enlace);
+            }
+            
+            doctosigfService.createEnlacesBatch(enlaces);
+        }
 
         return ResponseEntity.ok(facturaMapper.toDto(savedFactura));
     }

@@ -3,12 +3,10 @@ package com.mx.global.project.service;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mx.global.project.dto.ArticuloDto;
 import com.mx.global.project.dto.ClientDto;
 import com.mx.global.project.entity.Client;
 import com.mx.global.project.mapper.ClientMapper;
 import com.mx.global.project.repository.ClientRepository;
-import com.mx.global.project.service.ClientService;
 import java.sql.Timestamp;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +14,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.transaction.Transactional;
 import org.springframework.http.MediaType;
@@ -37,84 +33,50 @@ public class ClientServiceImpl implements ClientService {
     @Transactional
     @Override
     public ResponseEntity<ClientDto> createClient(ClientDto clientDto) {
-        // 1. Lógica de generación de clave (LLL-000)
+        
+        // 1. Sanitizar los datos de entrada ANTES de mapear
+        sanitizeClient(clientDto);
+
+        // 2. Lógica de generación de clave (Secuencial Global a prueba de fallos)
         String prefix = (clientDto.getNombre() != null && clientDto.getNombre().length() >= 3) 
                         ? clientDto.getNombre().substring(0, 3).toUpperCase() 
                         : "CLI";
 
-        String lastClave = clientRepository.findMaxClaveByPrefix(prefix + "-");
         String nextClave;
 
-        if (lastClave == null) {
-            nextClave = prefix + "-001";
-        } else {
-            try {
-                String[] parts = lastClave.split("-");
-                int nextNumber = Integer.parseInt(parts[1]) + 1;
-                nextClave = prefix + "-" + String.format("%03d", nextNumber);
-            } catch (Exception e) {
-                // Fallback por si en Firebird hay un registro basura como "KIL-TEXTO"
-                nextClave = prefix + "-" + (System.currentTimeMillis() % 1000000);
+        try {
+            List<String> claves = clientRepository.findClavesConFormato();
+            int maxNumber = 0;
+            
+            for (String claveDb : claves) {
+                try {
+                    String numStr = claveDb.substring(4).trim();
+                    int num = Integer.parseInt(numStr);
+                    if (num > maxNumber) {
+                        maxNumber = num;
+                    }
+                } catch (NumberFormatException | IndexOutOfBoundsException ex) {
+                    // Ignorar basura
+                }
             }
+            
+            int nextNumber = maxNumber + 1;
+            nextClave = prefix + "-" + String.format("%03d", nextNumber);
+            
+        } catch (Exception e) {
+            nextClave = generarClaveFallback(prefix);
         }
 
-        // 2. Mapeo a entidad
+        // 3. Mapeo a entidad
         Client client = clientMapper.toEntity(clientDto);
 
-        // --- Lógica de campos dependientes ---
+        // --- Lógica de campos dependientes y obligatorios ---
         client.setClave(nextClave);
-        client.setMatriz(nextClave); // MATRIZ recibe el valor de la clave
-
-        // Campo MAIL: 'S' si tiene correo, 'N' si no
-        if (clientDto.getEmailPred() != null && !clientDto.getEmailPred().trim().isEmpty()) {
-            client.setMail("S");
-        } else {
-            client.setMail("N");
-        }
-
-        // --- Valores por Defecto (Seguridad para ASPEL SAE) ---
-        client.setImprimir("S");
-        client.setNivelSec(0);
-        client.setEnvioSilen("N");
-        client.setConCredito("N");
-        client.setDiasCred(0);
-        client.setLimCred(0.0);
-        client.setSaldo(0.0);
-        client.setUltPagoM(0.0);
-        client.setUltCompM(0.0);
-        client.setVentas(0.0);
-        client.setCveObs(0);
-        client.setTipoEmpresa("M");
-        client.setProspecto("N");
-
-        // Configuración de Impuestos y Descuentos
-        client.setDesImpu1("N");
-        client.setDesImpu2("N");
-        client.setDesImpu3("N");
-        client.setDesImpu4("N");
-        client.setDesImpu5("N");
-        client.setDesImpu6("N");
-        client.setDesImpu7("N");
-        client.setDesImpu8("N");
-        client.setDesPer("N");
-
-        // --- Clonación de Dirección General a Dirección de Envío ---
-        client.setCalleEnvio(client.getCalle());
-        client.setNumIntEnvio(client.getNumInt());
-        client.setNumExtEnvio(client.getNumExt());
-        client.setColoniaEnvio(client.getColonia());
-        client.setLocalidadEnvio(client.getLocalidad());
-        client.setMunicipioEnvio(client.getMunicipio());
-        client.setEstadoEnvio(client.getEstado());
-        client.setPaisEnvio(client.getPais());
-        client.setCodigoEnvio(client.getCodigo());
-
-        // Referencia y Zona de envío requieren no ser nulos
-        client.setReferenciaEnvio(client.getReferDir() != null ? client.getReferDir() : "");
-        client.setCveZonaEnvio(""); 
+        client.setMatriz(nextClave); 
+        client.setUuid(UUID.randomUUID().toString().toUpperCase());
+        client.setVersionSinc(new Timestamp(System.currentTimeMillis()));
 
         // --- Coordenadas y Sincronización ---
-        // Se sincronizan los campos de latitud/longitud con lo recibido del frontend (cruzamientos)
         try {
             Double lat = Double.parseDouble(clientDto.getCruzamientos());
             Double lon = Double.parseDouble(clientDto.getCruzamientos2());
@@ -129,26 +91,18 @@ public class ClientServiceImpl implements ClientService {
             client.setLonEnvio(0.0);
         }
 
-        // Generación de UUID estándar para la base de datos
-        client.setUuid(UUID.randomUUID().toString().toUpperCase());
-
-        // Fecha de sincronización actual
-        client.setVersionSinc(new Timestamp(System.currentTimeMillis()));
-
-        // 3. Persistencia
+        // 4. Persistencia
         Client savedClient = clientRepository.save(client);
         return ResponseEntity.ok(clientMapper.toDto(savedClient));
-    }
-
-    private String generarClaveFallback(String prefix) {
-        // Retorna un folio basado en milisegundos si la secuencia numérica está rota
-        return prefix + "-" + System.currentTimeMillis() % 1000000;
     }
 
     @Override
     public ResponseEntity<ClientDto> updateClient(String clave, ClientDto clientDto) {
         Client existingClient = clientRepository.findById(clave)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado con clave: " + clave));
+
+        // Sanitizamos los datos antes de actualizar
+        sanitizeClient(clientDto);
 
         existingClient.setClave(clientDto.getClave());
         existingClient.setStatus(clientDto.getStatus());
@@ -252,9 +206,113 @@ public class ClientServiceImpl implements ClientService {
         existingClient.setNombreComercial(clientDto.getNombreComercial());
 
         Client updatedClient = clientRepository.save(existingClient);
-        ClientDto updatedClientDto = clientMapper.toDto(updatedClient);
-        return ResponseEntity.ok(updatedClientDto);
+        return ResponseEntity.ok(clientMapper.toDto(updatedClient));
     }
+
+    // --- EL MÉTODO DE SANITIZACIÓN RESTAURADO ---
+    private void sanitizeClient(ClientDto dto) {
+        
+        // Cadenas de texto principales
+        if (dto.getStatus() == null) dto.setStatus("A");
+        if (dto.getNombre() == null) dto.setNombre("");
+        if (dto.getRfc() == null) dto.setRfc(null);
+        if (dto.getCalle() == null) dto.setCalle(null);
+        if (dto.getNumInt() == null) dto.setNumInt(null);
+        if (dto.getNumExt() == null) dto.setNumExt(null);
+        if (dto.getCruzamientos() == null) dto.setCruzamientos(null);
+        if (dto.getCruzamientos2() == null) dto.setCruzamientos2(null);
+        if (dto.getColonia() == null) dto.setColonia(null);
+        if (dto.getCodigo() == null) dto.setCodigo(null);
+        if (dto.getLocalidad() == null) dto.setLocalidad(null);
+        if (dto.getMunicipio() == null) dto.setMunicipio(null);
+        if (dto.getEstado() == null) dto.setEstado(null);
+        if (dto.getPais() == null) dto.setPais("");
+        if (dto.getNacionalidad() == null) dto.setNacionalidad(null);
+        if (dto.getReferDir() == null) dto.setReferDir(null);
+        if (dto.getTelefono() == null) dto.setTelefono(null);
+        if (dto.getClasific() == null) dto.setClasific(null);
+        if (dto.getFax() == null) dto.setFax(null);
+        if (dto.getPagWeb() == null) dto.setPagWeb(null);
+        if (dto.getCurp() == null) dto.setCurp(null);
+        if (dto.getCveZona() == null) dto.setCveZona("");
+        
+        // Configuraciones SAE
+        if (dto.getImprimir() == null) dto.setImprimir("S");
+        if (dto.getMail() == null || dto.getMail().trim().isEmpty()) {
+            dto.setMail((dto.getEmailPred() != null && !dto.getEmailPred().isEmpty()) ? "S" : "N");
+        }
+        if (dto.getNivelSec() == null) dto.setNivelSec(0);
+        if (dto.getEnvioSilen() == null) dto.setEnvioSilen("N");
+        if (dto.getEmailPred() == null) dto.setEmailPred(null);
+        if (dto.getDiaRev() == null) dto.setDiaRev(null);
+        if (dto.getDiaPago() == null) dto.setDiaPago(null);
+        if (dto.getConCredito() == null) dto.setConCredito("S");
+        
+        // Numéricos
+        if (dto.getDiasCred() == null) dto.setDiasCred(0);
+        if (dto.getLimCred() == null) dto.setLimCred(0.0);
+        if (dto.getSaldo() == null) dto.setSaldo(0.0);
+        if (dto.getListaPrec() == null) dto.setListaPrec(null);
+        if (dto.getCveBita() == null) dto.setCveBita(null);
+        if (dto.getUltPagoM() == null) dto.setUltPagoM(0.0);
+        if (dto.getDescuento() == null) dto.setDescuento(null);
+        if (dto.getUltCompM() == null) dto.setUltCompM(null);
+        if (dto.getVentas() == null) dto.setVentas(0.0);
+        if (dto.getCveObs() == null) dto.setCveObs(0);
+        
+        // Referencias SAE
+        if (dto.getCveVend() == null) dto.setCveVend("    1");
+        if (dto.getTipoEmpresa() == null) dto.setTipoEmpresa("M");
+        if (dto.getMatriz() == null) dto.setMatriz(dto.getClave());
+        if (dto.getProspecto() == null) dto.setProspecto("N");
+        
+        // Clonación de Dirección de Envío si no viene del frontend
+        if (dto.getCalleEnvio() == null) dto.setCalleEnvio(dto.getCalle());
+        if (dto.getNumIntEnvio() == null) dto.setNumIntEnvio(dto.getNumInt());
+        if (dto.getNumExtEnvio() == null) dto.setNumExtEnvio(dto.getNumExt());
+        if (dto.getCruzamientosEnvio() == null) dto.setCruzamientosEnvio(dto.getCruzamientos());
+        if (dto.getCruzamientosEnvio2() == null) dto.setCruzamientosEnvio2(dto.getCruzamientos2());
+        if (dto.getColoniaEnvio() == null) dto.setColoniaEnvio(dto.getColonia());
+        if (dto.getLocalidadEnvio() == null) dto.setLocalidadEnvio(dto.getLocalidad());
+        if (dto.getMunicipioEnvio() == null) dto.setMunicipioEnvio(dto.getMunicipio());
+        if (dto.getEstadoEnvio() == null) dto.setEstadoEnvio(dto.getEstado());
+        if (dto.getPaisEnvio() == null) dto.setPaisEnvio(dto.getPais());
+        if (dto.getCodigoEnvio() == null) dto.setCodigoEnvio(dto.getCodigo());
+        if (dto.getCveZonaEnvio() == null) dto.setCveZonaEnvio("");
+        if (dto.getReferenciaEnvio() == null) dto.setReferenciaEnvio(dto.getReferDir());
+        
+        
+
+        // Impuestos
+        if (dto.getDesImpu1() == null) dto.setDesImpu1("N");
+        if (dto.getDesImpu2() == null) dto.setDesImpu2("N");
+        if (dto.getDesImpu3() == null) dto.setDesImpu3("N");
+        if (dto.getDesImpu4() == null) dto.setDesImpu4("N");
+        if (dto.getDesImpu5() == null) dto.setDesImpu5("N");
+        if (dto.getDesImpu6() == null) dto.setDesImpu6("N");
+        if (dto.getDesImpu7() == null) dto.setDesImpu7("N");
+        if (dto.getDesImpu8() == null) dto.setDesImpu8("N");
+        if (dto.getDesPer() == null) dto.setDesPer("N");
+        
+        // Facturación SAT
+        if (dto.getUsoCfdi() == null) dto.setUsoCfdi(null);
+        if (dto.getCvePaisSat() == null) dto.setCvePaisSat(null);
+        if (dto.getNumIdRegFiscal() == null) dto.setNumIdRegFiscal(null);
+        if (dto.getFormaDePagoSat() == null) dto.setFormaDePagoSat(null);
+        if (dto.getAddendaG() == null) dto.setAddendaG(null);
+        if (dto.getAddendaE() == null) dto.setAddendaE(null);
+        if (dto.getAddendaT() == null) dto.setAddendaT(null);
+        if (dto.getUbicacionR() == null) dto.setUbicacionR(null);
+        if (dto.getRegFiscal() == null) dto.setRegFiscal(null);
+        if (dto.getValRfc() == null) dto.setValRfc(0);
+        if (dto.getNombreComercial() == null) dto.setNombreComercial("");
+    }
+
+    private String generarClaveFallback(String prefix) {
+        return prefix + "-" + (System.currentTimeMillis() % 1000000);
+    }
+
+    // ... (El resto de tus métodos: getClientByClave, getClientsByCveVend, etc., se mantienen igual)
 
     @Override
     public ResponseEntity<ClientDto> getClientByClave(String clave) {
@@ -266,30 +324,20 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public ResponseEntity<String> getClientsByCveVend(String cveVend) throws JsonProcessingException {
-    
         if (cveVend == null || cveVend.length() > 5) {
             return ResponseEntity.badRequest().body("cveVend must be max 5 characters");
         }
-    
         List<ClientDto> clients = clientRepository.findByCveVend(cveVend);
-    
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-    
         String json = mapper.writeValueAsString(clients);
-    
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(json);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json);
     }
-
 
     @Override
     public ResponseEntity<List<ClientDto>> getAllClients() {
         List<Client> clients = clientRepository.findAll();
-        List<ClientDto> clientDtos = clients.stream()
-                .map(clientMapper::toDto)
-                .collect(Collectors.toList());
+        List<ClientDto> clientDtos = clients.stream().map(clientMapper::toDto).collect(Collectors.toList());
         return ResponseEntity.ok(clientDtos);
     }
 
@@ -304,15 +352,9 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public ResponseEntity<String> allClients() throws JsonProcessingException {
         List<ClientDto> entity = clientRepository.allCLients();
-
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-
         String json = mapper.writeValueAsString(entity);
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(json);
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json);
     }
 }
-
