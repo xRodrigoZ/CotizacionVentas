@@ -1,2 +1,6 @@
 Project01/Project01/target/
 
+Project01/Project01/src/main/resources/application.properties
+
+Project01/Project01/src/main/java/com/mx/global/project/security/SecurityConfig.java
+
