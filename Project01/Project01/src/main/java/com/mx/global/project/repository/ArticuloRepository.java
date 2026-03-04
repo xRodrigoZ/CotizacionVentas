@@ -16,7 +16,6 @@ public interface ArticuloRepository extends JpaRepository<Articulo, String> {
     List<ArticuloDto> viewProducts();
 
     @Modifying
-    @Transactional
     @Query("""
     UPDATE Articulo a
     SET a.pendSurt = COALESCE(a.pendSurt, 0) + :pendSurt

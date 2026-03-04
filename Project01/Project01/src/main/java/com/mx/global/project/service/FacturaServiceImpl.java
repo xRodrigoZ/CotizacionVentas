@@ -68,7 +68,6 @@ public class FacturaServiceImpl implements FacturaService {
    
 
     @Override
-    @Transactional
     public ResponseEntity<?> createPedidoCompleto(PedidoRequestDto pedidoRequest) {
 
         FacturaDto facturaDto = pedidoRequest.getFactura();

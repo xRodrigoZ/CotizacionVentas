@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
 public interface ObsDocf01Repository extends JpaRepository<ObsDocf01, Integer> {
 
     // Extraer solo el texto (Requiere @Query explícito)

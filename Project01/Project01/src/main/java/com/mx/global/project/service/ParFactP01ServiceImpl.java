@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
 import javax.transaction.Transactional;
 
 @Service
-@Transactional
 public class ParFactP01ServiceImpl implements ParFactP01Service {
 
     private final ParFactP01Repository parFactP01Repository;

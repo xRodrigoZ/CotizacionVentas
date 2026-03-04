@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional
 public class DoctosigfServiceImpl implements DoctosigfService {
 
     private final DoctosigfRepository repository;

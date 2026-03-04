@@ -30,7 +30,6 @@ public class ClientServiceImpl implements ClientService {
         this.clientMapper = clientMapper;
     }
 
-    @Transactional
     @Override
     public ResponseEntity<ClientDto> createClient(ClientDto clientDto) {
         
