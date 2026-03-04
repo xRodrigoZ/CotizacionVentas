@@ -121,6 +121,9 @@ public class FacturaServiceImpl implements FacturaService {
 
         // 6. Sanitizar y guardar la Factura
         sanitizeFactura(facturaDto);
+        LocalDateTime fechaEspecifica = LocalDate.now().atStartOfDay();
+
+        facturaDto.setFechaDoc(fechaEspecifica);
         Factura facturaEntity = facturaMapper.toEntity(facturaDto);
         Factura savedFactura = facturaRepository.save(facturaEntity);
 
