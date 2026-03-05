@@ -67,13 +67,13 @@ public class VendorServiceImpl implements VendorService {
         return ResponseEntity.ok(vendorDtos);
     }
 
-    @Override
-    public ResponseEntity<Void> deleteVendor(String cveVend) {
-        Vendor vendor = vendorRepository.findById(cveVend)
-                .orElseThrow(() -> new RuntimeException("Vendedor no encontrado con clave: " + cveVend));
-        vendorRepository.delete(vendor);
-        return ResponseEntity.noContent().build();
-    }
+//    @Override
+//    public ResponseEntity<Void> deleteVendor(String cveVend) {
+//        Vendor vendor = vendorRepository.findById(cveVend)
+//                .orElseThrow(() -> new RuntimeException("Vendedor no encontrado con clave: " + cveVend));
+//        vendorRepository.delete(vendor);
+//        return ResponseEntity.noContent().build();
+//    }
 
     @Override
     public ResponseEntity<String> loginVendor(String nombre, String uuid) {
