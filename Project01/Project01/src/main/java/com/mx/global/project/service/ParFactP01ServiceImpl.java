@@ -74,6 +74,7 @@ public class ParFactP01ServiceImpl implements ParFactP01Service {
                 .collect(Collectors.toList());
 
         List<ParFactP01> guardados = parFactP01Repository.saveAll(entidades);
+        parFactP01Repository.flush();
 
         List<ParFactP01Dto> resultado = guardados.stream()
                 .map(parFactP01Mapper::toDto)

@@ -63,6 +63,8 @@ public class FacturaServiceImpl implements FacturaService {
         Factura factura = facturaMapper.toEntity(facturaDto);
         Factura saved = facturaRepository.save(factura);
         facturaRepository.flush();
+        facturaRepository.liberarBloqueoDocumento(saved.getCveDoc());
+        facturaRepository.flush();
         return ResponseEntity.ok(facturaMapper.toDto(saved));
     }
 
@@ -236,7 +238,9 @@ public class FacturaServiceImpl implements FacturaService {
             sanitizeFactura(facturaDto);
             facturaDto.setFechaDoc(LocalDate.now().atStartOfDay());
             Factura entity = facturaMapper.toEntity(facturaDto);
-            return facturaRepository.save(entity);
+            Factura saved = facturaRepository.save(entity);
+            facturaRepository.flush();
+            return saved;
         });
 
         // ---------------------------------------------------------
@@ -249,6 +253,12 @@ public class FacturaServiceImpl implements FacturaService {
                 p.setNumPar(numeroPartida++);
             }
             parFactP01Service.createPartidasFactura(partidasDto);
+            return null;
+        });
+
+        transactionTemplate.execute(status -> {
+            facturaRepository.liberarBloqueoDocumento(nuevaClaveDoc);
+            facturaRepository.flush();
             return null;
         });
 
@@ -340,6 +350,9 @@ public class FacturaServiceImpl implements FacturaService {
         Factura factura = facturaMapper.toEntity(facturaDto);
         factura.setCveDoc(clave);
         Factura updatedFactura = facturaRepository.save(factura);
+        facturaRepository.flush();
+        facturaRepository.liberarBloqueoDocumento(clave);
+        facturaRepository.flush();
         FacturaDto updatedFacturaDto = facturaMapper.toDto(updatedFactura);
         return ResponseEntity.ok(updatedFacturaDto);
     }
@@ -373,7 +386,7 @@ public class FacturaServiceImpl implements FacturaService {
         }
 
         if (dto.getStatus() == null) {
-            dto.setStatus("E");
+            dto.setStatus("O");
         }
         if (dto.getTipDoc() == null) {
             dto.setTipDoc("P");
@@ -433,7 +446,7 @@ public class FacturaServiceImpl implements FacturaService {
 
         // Campos String por defecto
         if (dto.getStatus() == null) {
-            dto.setStatus("E"); // E = Emitida/Original (por defecto)
+            dto.setStatus("O"); // O = Original (valor esperado por SAE)
         }
         if (dto.getTipDoc() == null) {
             dto.setTipDoc("P"); // P = Pedido (por defecto)
