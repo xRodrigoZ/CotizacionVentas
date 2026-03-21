@@ -21,8 +21,9 @@ import java.time.*;
 import java.time.DayOfWeek;
 import javax.transaction.Transactional;
 import java.time.temporal.TemporalAdjusters;
-import java.time.format.DateTimeFormatter; 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Map;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
@@ -33,7 +34,7 @@ public class FacturaServiceImpl implements FacturaService {
     private final ParFactP01Service parFactP01Service;
     private final BitaService bitaService;
     private final ObsDocf01Service obsService;
-    private final DoctosigfService doctosigfService; 
+    private final DoctosigfService doctosigfService;
     private final ClientRepository clientRepository;
     private final VendorRepository vendedorRepository;
     private final TransactionTemplate transactionTemplate;
@@ -284,7 +285,6 @@ public class FacturaServiceImpl implements FacturaService {
 //                return null;
 //            });
 //        }
-
         return ResponseEntity.ok(facturaMapper.toDto(savedFactura));
     }
 
@@ -548,7 +548,29 @@ public class FacturaServiceImpl implements FacturaService {
             dto.setDesFin(0.0);
         }
 
-        // ... Agrega otros campos específicos de FACTP01 que necesiten validación ...
+    }
+
+    @Transactional
+    @Override
+    public void eliminarPedido(String cveDoc) {
+        Optional<Map<String, Object>> factura = facturaRepository.findFacturaData(cveDoc);
+
+        if (factura.isPresent()) {
+            int partidas = facturaRepository.countPartidas(cveDoc);
+
+            System.out.println("Eliminando Factura: " + factura.get().get("CVE_DOC"));
+            System.out.println("Total de partidas a borrar en PAR_FACTP01: " + partidas);
+            System.out.println("---------------------------------");
+
+            facturaRepository.deleteBita(cveDoc);   
+            facturaRepository.deleteObs(cveDoc);    
+            facturaRepository.deleteParFact(cveDoc); 
+            facturaRepository.deleteFact(cveDoc);   
+
+            System.out.println("Eliminacion completada con exito para: " + cveDoc);
+        } else {
+            System.out.println("No se encontr la factura " + cveDoc + " para eliminar.");
+        }
     }
 
 }

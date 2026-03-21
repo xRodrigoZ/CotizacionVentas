@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/api/facturas")
@@ -19,7 +20,7 @@ public class FacturaController {
     public FacturaController(FacturaService facturaService) {
         this.facturaService = facturaService;
     }
-    
+
     @PostMapping
     public ResponseEntity<?> createPedidoCompleto(@RequestBody PedidoRequestDto pedidoRequest) {
         try {
@@ -37,8 +38,6 @@ public class FacturaController {
             );
         }
     }
-    
-    
 
     @GetMapping
     public ResponseEntity<?> getAllFacturas() {
@@ -76,11 +75,9 @@ public class FacturaController {
     @GetMapping("/current-week/{cveVend}")
     public ResponseEntity<List<FacturaDto>> getCurrentWeekByVend(
             @PathVariable String cveVend) {
-    
+
         return facturaService.getFacturasCurrentWeekByVend(cveVend);
     }
-
-    
 
     @PutMapping("/{clave}")
     public ResponseEntity<?> updateFactura(@PathVariable String clave, @RequestBody FacturaDto facturaDto) {
@@ -95,10 +92,14 @@ public class FacturaController {
     @DeleteMapping("/{clave}")
     public ResponseEntity<?> deleteFactura(@PathVariable String clave) {
         try {
-            return facturaService.deleteFactura(clave);
+            facturaService.eliminarPedido(clave);
+
+            return ResponseEntity.noContent().build();
         } catch (Exception e) {
+            e.printStackTrace();
+
             ErrorResponse errorResponse = new ErrorResponse("Error al eliminar la factura", e.getMessage());
-            return ResponseEntity.status(404).body(errorResponse);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
         }
     }
 }

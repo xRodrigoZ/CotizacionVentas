@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
  * @author rodrigo
  */
 public interface FacturaService {
-    
+
     ResponseEntity<FacturaDto> createFactura(FacturaDto facturadto);
 
     ResponseEntity<List<FacturaDto>> getAllFacturas();
@@ -28,8 +28,9 @@ public interface FacturaService {
     ResponseEntity<FacturaDto> updateFactura(String clave, FacturaDto facturadto);
 
     ResponseEntity<Void> deleteFactura(String clave);
-    
+
     // ... otros métodos ...
     ResponseEntity<?> createPedidoCompleto(PedidoRequestDto pedidoRequest);
 
-}
+     void eliminarPedido(String cveDoc);
+    }
