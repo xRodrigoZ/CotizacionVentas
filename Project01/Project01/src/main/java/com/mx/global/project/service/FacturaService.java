@@ -6,7 +6,11 @@ package com.mx.global.project.service;
 
 import com.mx.global.project.dto.FacturaDto;
 import com.mx.global.project.dto.PedidoRequestDto;
+import com.mx.global.project.entity.Factura;
 import java.util.List;
+import java.util.Map;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
 /**
@@ -32,5 +36,13 @@ public interface FacturaService {
     // ... otros métodos ...
     ResponseEntity<?> createPedidoCompleto(PedidoRequestDto pedidoRequest);
 
-     void eliminarPedido(String cveDoc);
-    }
+    void eliminarPedido(String cveDoc);
+
+    Page<Map<String, Object>> obtenerPedidos(Pageable pageable);
+
+    List<Map<String, Object>> buscarPorPedido(String pedido);
+
+    List<Map<String, Object>> buscarPorCliente(String nombreCliente);
+    ResponseEntity<FacturaDto> actualizarPedido(String claveDoc, PedidoRequestDto pedidoRequest);
+    ResponseEntity<?> updatePedidoCompleto(PedidoRequestDto pedidoRequest);
+}

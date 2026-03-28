@@ -3,12 +3,18 @@ package com.mx.global.project.controller;
 import com.mx.global.project.dto.ErrorResponse;
 import com.mx.global.project.dto.FacturaDto;
 import com.mx.global.project.dto.PedidoRequestDto;
+import com.mx.global.project.entity.Factura;
 import com.mx.global.project.service.FacturaService;
+import java.util.HashMap;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 
 @RestController
@@ -100,6 +106,56 @@ public class FacturaController {
 
             ErrorResponse errorResponse = new ErrorResponse("Error al eliminar la factura", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+        }
+    }
+
+    @GetMapping("/facturaC")
+
+    public Page<Map<String, Object>> obtenerFacturas(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+        return facturaService.obtenerPedidos(pageable);
+    }
+
+    @GetMapping("/buscarPedido")
+    public Map<String, Object> buscarPorPedido(@RequestParam String pedido) {
+        List<Map<String, Object>> facturas = facturaService.buscarPorPedido(pedido);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", facturas);
+        response.put("number", 0); // no hay paginación
+        response.put("totalPages", 1);
+
+        return response;
+    }
+
+    @GetMapping("/buscarCliente")
+    public Map<String, Object> buscarPorCliente(@RequestParam String cliente) {
+        List<Map<String, Object>> facturas = facturaService.buscarPorCliente(cliente);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("content", facturas);
+        response.put("number", 0); // no hay paginación
+        response.put("totalPages", 1);
+
+        return response;
+    }
+
+    @PutMapping("/pedido")
+    public ResponseEntity<?> updatePedidoCompleto(
+            @RequestBody PedidoRequestDto pedidoRequest) {
+
+        try {
+
+            return facturaService.updatePedidoCompleto(pedidoRequest);
+
+        } catch (Exception ex) {
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                    new ErrorResponse("Error al actualizar el pedido", ex.getMessage())
+            );
         }
     }
 }

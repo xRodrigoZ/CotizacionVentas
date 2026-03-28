@@ -4,6 +4,7 @@
  */
 package com.mx.global.project.security;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -29,15 +30,18 @@ public class JwtFilter extends OncePerRequestFilter {
 
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
-            System.out.println("Token recibido: " + token);  
-            if (jwtUtil.validarToken(token)) {
-                String username = jwtUtil.obtenerNombreDeToken(token);
-                System.out.println("Token validado, usuario: " + username); 
-                UsernamePasswordAuthenticationToken auth
-                        = new UsernamePasswordAuthenticationToken(username, null, List.of());
-                SecurityContextHolder.getContext().setAuthentication(auth);
-            } else {
-                System.out.println("Token no válido o expirado");
+            try {
+                if (jwtUtil.validarToken(token)) {
+                    String username = jwtUtil.obtenerNombreDeToken(token);
+                    UsernamePasswordAuthenticationToken auth
+                            = new UsernamePasswordAuthenticationToken(username, null, List.of());
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                }
+            } catch (ExpiredJwtException e) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write("{\"error\": \"Token expirado\"}");
+                return;
             }
         }
 

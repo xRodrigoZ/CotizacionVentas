@@ -24,6 +24,8 @@ import java.time.temporal.TemporalAdjusters;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Map;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
@@ -56,6 +58,60 @@ public class FacturaServiceImpl implements FacturaService {
         this.obsService = obsService;
         this.doctosigfService = doctosigfService;
         this.transactionTemplate = trans;
+    }
+
+    public Page<Map<String, Object>> obtenerPedidos(Pageable pageable) {
+        return facturaRepository.obtenerFacturas(pageable);
+    }
+
+    @Override
+    public List<Map<String, Object>> buscarPorPedido(String pedido) {
+        return facturaRepository.buscarPorPedido(pedido);
+    }
+
+    @Override
+    public List<Map<String, Object>> buscarPorCliente(String nombreCliente) {
+        return facturaRepository.buscarPorCliente(nombreCliente);
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<?> updatePedidoCompleto(PedidoRequestDto pedidoRequest) {
+
+        FacturaDto facturaDto = pedidoRequest.getFactura();
+        List<ParFactP01Dto> partidasDto = pedidoRequest.getPartidas();
+
+        if (facturaDto.getCveDoc() == null) {
+            return ResponseEntity.badRequest().body("El documento es obligatorio");
+        }
+
+        Optional<Factura> facturaExistente
+                = facturaRepository.findById(facturaDto.getCveDoc());
+
+        if (facturaExistente.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Factura factura = facturaExistente.get();
+
+        // actualizar campos editables
+        factura.setFechaVen(facturaDto.getFechaVen());
+        factura.setCanTot(facturaDto.getCanTot());
+        factura.setImpTot4(facturaDto.getImpTot4());
+        factura.setImporte(facturaDto.getImporte());
+
+        facturaRepository.save(factura);
+        facturaRepository.flush();
+
+        // actualizar partidas
+        parFactP01Service.updatePartidasFactura(
+                facturaDto.getCveDoc(),
+                partidasDto
+        );
+
+        return ResponseEntity.ok(
+                facturaMapper.toDto(factura)
+        );
     }
 
     @Override
@@ -342,6 +398,102 @@ public class FacturaServiceImpl implements FacturaService {
     }
 
     @Override
+    public ResponseEntity<FacturaDto> actualizarPedido(String claveDoc, PedidoRequestDto pedidoRequest) {
+
+        FacturaDto facturaDto = pedidoRequest.getFactura();
+        List<ParFactP01Dto> partidasDto = pedidoRequest.getPartidas();
+
+        // 1️Obtener la factura existente
+        Factura facturaExistente = facturaRepository.findById(claveDoc)
+                .orElseThrow(() -> new RuntimeException("Factura no encontrada"));
+
+        // ---------------------------------------------------------
+        // 2️Actualizar solo lo que venga en el request
+        // ---------------------------------------------------------
+        transactionTemplate.execute(status -> {
+
+            // Actualizar cliente y datos fiscales si vienen
+            if (facturaDto.getCveClpv() != null) {
+                clientRepository.findById(facturaDto.getCveClpv()).ifPresent(c -> {
+                    facturaExistente.setCveClpv(c.getClave());
+                    facturaExistente.setUsoCfdi(c.getUsoCfdi());
+                    facturaExistente.setRegFisc(c.getRegFiscal());
+                });
+            }
+
+            // Actualizar totales y campos opcionales si vienen
+            if (facturaDto.getCanTot() != null) {
+                facturaExistente.setCanTot(facturaDto.getCanTot());
+            }
+            if (facturaDto.getImporte() != null) {
+                facturaExistente.setImporte(facturaDto.getImporte());
+            }
+            if (facturaDto.getDesTot() != null) {
+                facturaExistente.setDesTot(facturaDto.getDesTot());
+            }
+            if (facturaDto.getDesFin() != null) {
+                facturaExistente.setDesFin(facturaDto.getDesFin());
+            }
+            if (facturaDto.getComTot() != null) {
+                facturaExistente.setComTot(facturaDto.getComTot());
+            }
+
+            // Actualizar fechas si vienen
+            if (facturaDto.getFechaEnt() != null) {
+                facturaExistente.setFechaEnt(facturaDto.getFechaEnt());
+            }
+            if (facturaDto.getFechaVen() != null) {
+                facturaExistente.setFechaVen(facturaDto.getFechaVen());
+            }
+
+            // Observaciones
+            if (pedidoRequest.getObservacionesTexto() != null) {
+                Integer cveObs = obsService.saveObservacion(pedidoRequest.getObservacionesTexto());
+                facturaExistente.setCveObs(cveObs);
+            }
+
+            // Guardar cambios en la factura
+            facturaRepository.save(facturaExistente);
+            facturaRepository.flush();
+
+            return null;
+        });
+
+        // ---------------------------------------------------------
+        // 3️Insertar nueva bitácora
+        // ---------------------------------------------------------
+        transactionTemplate.execute(status -> {
+            Double importeTotal = (facturaDto.getImporte() != null) ? facturaDto.getImporte() : facturaExistente.getImporte();
+            BitaDto nuevaBita = new BitaDto(null, facturaExistente.getCveClpv(), "_SAE_", "    4",
+                    LocalDateTime.now(), (short) 0,
+                    generarObservacionBita(facturaExistente.getCveDoc(), importeTotal), "F", "SISTEMA");
+
+            ResponseEntity<BitaDto> bitaResp = bitaService.createBita(nuevaBita);
+            if (bitaResp.getBody() != null) {
+                facturaExistente.setCveBita(bitaResp.getBody().getCveBita());
+                facturaRepository.save(facturaExistente);
+            }
+            return null;
+        });
+
+        // ---------------------------------------------------------
+        // 4️Actualizar partidas si vienen
+        // ---------------------------------------------------------
+        if (partidasDto != null && !partidasDto.isEmpty()) {
+            transactionTemplate.execute(status -> {
+                for (ParFactP01Dto p : partidasDto) {
+                    p.setCveDoc(claveDoc);
+
+                    parFactP01Service.updatePartida(p);
+                }
+                return null;
+            });
+        }
+
+        return ResponseEntity.ok(facturaMapper.toDto(facturaExistente));
+    }
+
+    @Override
     public ResponseEntity<FacturaDto> updateFactura(String clave, FacturaDto facturaDto) {
         if (!facturaRepository.existsById(clave)) {
             return ResponseEntity.notFound().build();
@@ -562,10 +714,10 @@ public class FacturaServiceImpl implements FacturaService {
             System.out.println("Total de partidas a borrar en PAR_FACTP01: " + partidas);
             System.out.println("---------------------------------");
 
-            facturaRepository.deleteBita(cveDoc);   
-            facturaRepository.deleteObs(cveDoc);    
-            facturaRepository.deleteParFact(cveDoc); 
-            facturaRepository.deleteFact(cveDoc);   
+            facturaRepository.deleteBita(cveDoc);
+            facturaRepository.deleteObs(cveDoc);
+            facturaRepository.deleteParFact(cveDoc);
+            facturaRepository.deleteFact(cveDoc);
 
             System.out.println("Eliminacion completada con exito para: " + cveDoc);
         } else {

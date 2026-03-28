@@ -13,8 +13,9 @@ import org.springframework.http.ResponseEntity;
  * @author rodrigo
  */
 public interface ParFactP01Service {
-    
+
     ResponseEntity<ParFactP01Dto> createFactura(ParFactP01Dto facturadto);
+
     ResponseEntity<List<ParFactP01Dto>> createPartidasFactura(List<ParFactP01Dto> partidasDto);
 
     ResponseEntity<List<ParFactP01Dto>> getAllFacturas();
@@ -24,4 +25,13 @@ public interface ParFactP01Service {
     ResponseEntity<ParFactP01Dto> updateFactura(String clave, ParFactP01Dto facturadto);
 
     ResponseEntity<Void> deleteFactura(String clave);
+
+    ResponseEntity<ParFactP01Dto> updatePartida(ParFactP01Dto partidaDto);
+
+    ResponseEntity<List<ParFactP01Dto>> updatePartidasFactura(
+            String cveDoc,
+            List<ParFactP01Dto> nuevasPartidas
+    );
+    
+        ResponseEntity<?> getPartidasByPedido(String cveDoc);
 }

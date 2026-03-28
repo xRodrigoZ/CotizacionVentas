@@ -4,7 +4,10 @@
  */
 package com.mx.global.project.repository;
 
+import com.mx.global.project.dto.FacturaDto;
 import com.mx.global.project.entity.Factura;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.time.LocalDateTime;
@@ -58,4 +61,85 @@ public interface FacturaRepository extends JpaRepository<Factura, String> {
 
     @Query(value = "SELECT COUNT(*) FROM PAR_FACTP01 WHERE CVE_DOC = :cveDoc", nativeQuery = true)
     int countPartidas(@Param("cveDoc") String cveDoc);
+
+    Page<Factura> findAllByOrderByFechaDocDesc(Pageable pageable);
+
+    @Query("""
+SELECT new map(
+    f.cveDoc as cveDoc,
+    f.fechaDoc as fechaDoc,
+    f.canTot as canTot,
+    c.nombre as nombreCliente
+)
+FROM Factura f
+JOIN Client c ON c.clave = f.cveClpv
+ORDER BY f.fechaDoc DESC
+""")
+    Page<Map<String, Object>> obtenerFacturas(Pageable pageable);
+
+    @Query("""
+SELECT new map(
+    f.cveDoc as cveDoc,
+    f.fechaDoc as fechaDoc,
+    f.canTot as total,
+    c.nombre as nombreCliente
+)
+FROM Factura f, Client c
+WHERE c.clave = f.cveClpv
+AND TRIM(f.cveDoc) = TRIM(:clavePedido)
+ORDER BY f.fechaDoc DESC
+""")
+    List<Map<String, Object>> buscarPorPedido(@Param("clavePedido") String clavePedido);
+
+    @Query("""
+SELECT new map(
+    f.cveDoc as cveDoc,
+    f.fechaDoc as fechaDoc,
+    f.canTot as total,
+    c.nombre as nombreCliente
+)
+FROM Factura f, Client c
+WHERE c.clave = f.cveClpv
+AND LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombreCliente, '%'))
+ORDER BY f.fechaDoc DESC
+""")
+    List<Map<String, Object>> buscarPorCliente(@Param("nombreCliente") String nombreCliente);
+    
+    @Query("""
+SELECT new map(
+    TRIM(f.cveDoc) as cveDoc,
+    f.fechaDoc as fechaDoc,
+    f.fechaVen as fechaVen,
+    f.canTot as total,
+    f.cveObs as cveObs,
+    TRIM(f.cveClpv) as cveClpv,
+    c.nombre as nombreCliente
+)
+FROM Factura f
+JOIN Client c ON TRIM(c.clave) = TRIM(f.cveClpv)
+WHERE TRIM(f.cveDoc) = :cveDoc
+""")
+Map<String,Object> obtenerFacturaPorClave(@Param("cveDoc") String cveDoc);
+
+
+@Modifying
+@Transactional
+@Query("""
+UPDATE Factura f
+SET 
+    f.fechaVen = :fechaVen,
+    f.canTot = :total,
+    f.impTot4 = :iva,
+    f.importe = :importe
+WHERE TRIM(f.cveDoc) = :cveDoc
+""")
+void actualizarFactura(
+    @Param("cveDoc") String cveDoc,
+    @Param("fechaVen") LocalDateTime fechaVen,
+    @Param("total") Double total,
+    @Param("iva") Double iva,
+    @Param("importe") Double importe
+);
+    
+    
 }

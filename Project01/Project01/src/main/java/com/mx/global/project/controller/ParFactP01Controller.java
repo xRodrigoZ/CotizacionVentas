@@ -25,17 +25,17 @@ public class ParFactP01Controller {
     public ResponseEntity<?> createFactura(@RequestBody List<ParFactP01Dto> partidasDto) {
         try {
             System.out.println("Procesando lista de partidas para el pedido...");
-            
+
             // 1. Actualizamos el pendiente (stock/apartado) para cada artículo del pedido
             for (ParFactP01Dto partida : partidasDto) {
                 if (partida.getCveArt() != null && partida.getCant() != null) {
                     articuloService.updatePendiente(partida.getCant(), partida.getCveArt());
                 }
             }
-            
+
             // 2. Llamamos al nuevo método del servicio que guarda toda la lista junta
             return parFactP01Service.createPartidasFactura(partidasDto);
-            
+
         } catch (Exception e) {
             ErrorResponse errorResponse = new ErrorResponse("Error al crear las partidas del pedido", e.getMessage());
             return ResponseEntity.status(500).body(errorResponse);
@@ -79,6 +79,25 @@ public class ParFactP01Controller {
         } catch (Exception e) {
             ErrorResponse errorResponse = new ErrorResponse("Error al eliminar la factura con la clave: " + clave, e.getMessage());
             return ResponseEntity.status(404).body(errorResponse);
+        }
+    }
+
+    @GetMapping("/pedido/{cveDoc}")
+    public ResponseEntity<?> getPartidasByPedido(
+            @PathVariable String cveDoc) {
+
+        try {
+
+            return parFactP01Service.getPartidasByPedido(cveDoc);
+
+        } catch (Exception e) {
+
+            ErrorResponse errorResponse = new ErrorResponse(
+                    "Error al obtener las partidas del pedido",
+                    e.getMessage()
+            );
+
+            return ResponseEntity.status(500).body(errorResponse);
         }
     }
 }
