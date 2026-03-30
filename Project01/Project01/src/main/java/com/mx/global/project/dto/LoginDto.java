@@ -4,10 +4,13 @@
  */
 package com.mx.global.project.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  *
  * @author rodrigo
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class LoginDto {
 
     public LoginDto(String token, String cveVendor) {
@@ -20,6 +23,7 @@ public class LoginDto {
     private String nombre;
     private String uuid;
     private String token;
+    private Double comi;
 
     public String getNombre() {
         return nombre;
@@ -51,6 +55,14 @@ public class LoginDto {
 
     public void setToken(String token) {
         this.token = token;
+    }
+
+    public Double getComi() {
+        return comi;
+    }
+
+    public void setComi(Double comi) {
+        this.comi = comi;
     }
 
 }

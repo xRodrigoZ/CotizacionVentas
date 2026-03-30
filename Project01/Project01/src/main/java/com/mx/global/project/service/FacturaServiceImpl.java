@@ -264,6 +264,17 @@ public class FacturaServiceImpl implements FacturaService {
             facturaDto.setRegFisc(c.getRegFiscal());
         });
 
+        if (facturaDto.getCveVend() != null) {
+            vendedorRepository.findById(facturaDto.getCveVend()).ifPresent(v -> {
+                facturaDto.setComTotPorc(v.getComi());
+                if (partidasDto != null) {
+                    for (ParFactP01Dto p : partidasDto) {
+                        p.setComi(v.getComi());
+                    }
+                }
+            });
+        }
+
         // ---------------------------------------------------------
         // BLOQUE 1: Observaciones (COMMIT INDEPENDIENTE)
         // ---------------------------------------------------------

@@ -82,6 +82,13 @@ public class VendorController {
                 String cveVend = cveVendor.getBody();
                 String token = jwtUtil.generarToken(cveVend);
                 LoginDto response = new LoginDto(token, cveVend);
+                
+                // Fetch full vendor info to set additional fields like comi and nombre
+                ResponseEntity<VendorDto> vendorResponse = vendorService.getVendorByClave(cveVend);
+                if (vendorResponse.getStatusCode() == HttpStatus.OK && vendorResponse.getBody() != null) {
+                    response.setComi(vendorResponse.getBody().getComi());
+                }
+                
                 System.out.println("FKLASJODAIOSDIOADSJIO: " + response.getCveVendor());
 
                 return ResponseEntity.ok(response);
