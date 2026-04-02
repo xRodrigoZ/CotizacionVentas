@@ -131,6 +131,11 @@ public class FacturaController {
         return response;
     }
 
+    @GetMapping("/buscarPedidoC")
+    public Map<String, Object> buscarPorPedidoC(@RequestParam String pedido) {
+        return facturaService.buscarPedidoConPartidas(pedido);
+    }
+
     @GetMapping("/buscarCliente")
     public Map<String, Object> buscarPorCliente(@RequestParam String cliente) {
         List<Map<String, Object>> facturas = facturaService.buscarPorCliente(cliente);
@@ -143,19 +148,67 @@ public class FacturaController {
         return response;
     }
 
-    @PutMapping("/pedido")
-    public ResponseEntity<?> updatePedidoCompleto(
-            @RequestBody PedidoRequestDto pedidoRequest) {
+    @PutMapping("/pedido/{cveDoc}")
+    public ResponseEntity<?> actualizarPedidoCompleto(
+            @PathVariable String cveDoc,
+            @RequestBody PedidoRequestDto pedidoRequest
+    ) {
 
-        try {
+        facturaService.actualizarPedidoCompleto(cveDoc, pedidoRequest);
+        return ResponseEntity.ok().body("Pedido actualizado correctamente");
+    }
 
-            return facturaService.updatePedidoCompleto(pedidoRequest);
+    @PostMapping("/asignar-cliente")
+    public ResponseEntity<?> asignarCliente(@RequestBody AsignarClienteRequest request) {
 
-        } catch (Exception ex) {
+        boolean actualizado = facturaService.asignarClienteAFactura(
+                request.getCveDoc(),
+                request.getCveCliente()
+        );
 
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    new ErrorResponse("Error al actualizar el pedido", ex.getMessage())
-            );
+        if (actualizado) {
+            return ResponseEntity.ok(Map.of(
+                    "mensaje", "Cliente asignado correctamente"
+            ));
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                    "mensaje", "No se encontró la factura con la clave proporcionada"
+            ));
+        }
+    }
+
+    @PutMapping("/actualizarTotales")
+    public ResponseEntity<?> actualizarTotales(
+            @RequestParam String cveDoc,
+            @RequestParam Double subtotal,
+            @RequestParam Double iva,
+            @RequestParam Double total
+    ) {
+
+        facturaService.actualizarTotalesFactura(cveDoc, subtotal, iva, total);
+
+        return ResponseEntity.ok("Factura actualizada");
+    }
+
+    public static class AsignarClienteRequest {
+
+        private String cveDoc;
+        private String cveCliente;
+
+        public String getCveDoc() {
+            return cveDoc;
+        }
+
+        public void setCveDoc(String cveDoc) {
+            this.cveDoc = cveDoc;
+        }
+
+        public String getCveCliente() {
+            return cveCliente;
+        }
+
+        public void setCveCliente(String cveCliente) {
+            this.cveCliente = cveCliente;
         }
     }
 }

@@ -27,6 +27,10 @@ public class ArticuloServiceImpl implements ArticuloService {
         this.repository = repository;
         this.mapper = mapper;
     }
+    
+      public List<Object[]> buscarPorDescripcion(String term) {
+        return repository.buscarCveYDescripcion(term);
+    }
 
     @Override
     public ResponseEntity<ArticuloDto> createArticulo(ArticuloDto dto) {

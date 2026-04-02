@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 
 @RestController
@@ -74,5 +76,15 @@ public class ClientController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+    }
+    
+    @GetMapping("/buscar")
+    public List<Map<String, String>> buscarClientes(@RequestParam("term") String term) {
+        return clientService.buscarClientesPorNombre(term).stream()
+                .map(obj -> Map.of(
+                        "clave", obj[0].toString(),
+                        "nombre", obj[1].toString()
+                ))
+                .collect(Collectors.toList());
     }
 }

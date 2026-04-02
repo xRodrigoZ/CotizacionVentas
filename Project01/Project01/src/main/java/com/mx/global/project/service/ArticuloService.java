@@ -13,4 +13,5 @@ public interface ArticuloService {
     ResponseEntity<Void> deleteArticulo(String cveArt);
     ResponseEntity<String> viewProductos() throws JsonProcessingException;
     int updatePendiente(Double pendSurt, String cveArt);
+     List<Object[]> buscarPorDescripcion(String term);
 }

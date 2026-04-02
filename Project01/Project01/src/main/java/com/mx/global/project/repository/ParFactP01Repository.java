@@ -41,13 +41,21 @@ ORDER BY NUM_PAR
             @Param("cveDoc") String cveDoc
     );
 
-@Modifying
-@Transactional
-@Query(value = """
+    @Modifying
+    @Transactional
+    @Query(value = """
 DELETE FROM PAR_FACTP01
-WHERE LTRIM(RTRIM(CVE_DOC)) = :cveDoc
+WHERE TRIM(CVE_DOC) = :cveDoc
 """, nativeQuery = true)
-void eliminarPartidasFactura(
-        @Param("cveDoc") String cveDoc
-);
+    int eliminarPartidasFactura(
+            @Param("cveDoc") String cveDoc
+    );
+
+    @Query(value = """
+SELECT CVE_ART, CANT
+FROM PAR_FACTP01
+WHERE TRIM((CVE_DOC)) = :cveDoc
+""", nativeQuery = true)
+    List<Object[]> obtenerPartidasPedido(@Param("cveDoc") String cveDoc);
+
 }

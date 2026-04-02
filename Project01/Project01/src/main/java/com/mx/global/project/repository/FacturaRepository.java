@@ -104,7 +104,7 @@ AND LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombreCliente, '%'))
 ORDER BY f.fechaDoc DESC
 """)
     List<Map<String, Object>> buscarPorCliente(@Param("nombreCliente") String nombreCliente);
-    
+
     @Query("""
 SELECT new map(
     TRIM(f.cveDoc) as cveDoc,
@@ -119,12 +119,11 @@ FROM Factura f
 JOIN Client c ON TRIM(c.clave) = TRIM(f.cveClpv)
 WHERE TRIM(f.cveDoc) = :cveDoc
 """)
-Map<String,Object> obtenerFacturaPorClave(@Param("cveDoc") String cveDoc);
+    Map<String, Object> obtenerFacturaPorClave(@Param("cveDoc") String cveDoc);
 
-
-@Modifying
-@Transactional
-@Query("""
+    @Modifying
+    @Transactional
+    @Query("""
 UPDATE Factura f
 SET 
     f.fechaVen = :fechaVen,
@@ -133,13 +132,69 @@ SET
     f.importe = :importe
 WHERE TRIM(f.cveDoc) = :cveDoc
 """)
-void actualizarFactura(
-    @Param("cveDoc") String cveDoc,
-    @Param("fechaVen") LocalDateTime fechaVen,
-    @Param("total") Double total,
-    @Param("iva") Double iva,
-    @Param("importe") Double importe
-);
-    
-    
+    void actualizarFactura(
+            @Param("cveDoc") String cveDoc,
+            @Param("fechaVen") LocalDateTime fechaVen,
+            @Param("total") Double total,
+            @Param("iva") Double iva,
+            @Param("importe") Double importe
+    );
+
+    @Query(value = """
+SELECT 
+    TRIM(f.CVE_DOC) AS CVE_DOC,
+    f.FECHA_DOC,
+    f.CAN_TOT,
+    c.NOMBRE AS NOMBRE_CLIENTE,
+    p.NUM_PAR,
+    i.CVE_ART,
+    i.DESCR AS DESCR_ART,
+    p.CANT,
+    p.TOT_PARTIDA
+FROM FACTP01 f
+JOIN CLIE01 c 
+    ON c.CLAVE = f.CVE_CLPV
+LEFT JOIN PAR_FACTP01 p 
+    ON TRIM(p.CVE_DOC) = TRIM(f.CVE_DOC)
+LEFT JOIN INVE01 i 
+    ON i.CVE_ART = p.CVE_ART
+WHERE TRIM(f.CVE_DOC) = :pedido
+ORDER BY p.NUM_PAR
+""", nativeQuery = true)
+    List<Object[]> buscarPedidoConPartidas(@Param("pedido") String pedido);
+
+    @Modifying
+    @Query("UPDATE Factura f SET f.cveClpv = :cveCliente WHERE TRIM(f.cveDoc) = :cveDoc")
+    int actualizarCliente(@Param("cveCliente") String cveCliente, @Param("cveDoc") String cveDoc);
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+    UPDATE FACTP01
+    SET 
+        CAN_TOT = :subtotal,
+        IMP_TOT4 = :iva,
+        IMPORTE = :total
+    WHERE TRIM(CVE_DOC) = :cveDoc
+""", nativeQuery = true)
+    int actualizarTotalesFactura(
+            @Param("subtotal") Double subtotal,
+            @Param("iva") Double iva,
+            @Param("total") Double total,
+            @Param("cveDoc") String cveDoc
+    );
+
+    @Query(value = """
+SELECT CVE_DOC
+FROM FACTP01
+WHERE TRIM(CVE_DOC) = :cveDoc
+""", nativeQuery = true)
+    String obtenerCveDocReal(@Param("cveDoc") String cveDoc);
+
+    @Query(value = """
+SELECT CVE_ART, CANT
+FROM PAR_FACTP01
+WHERE TRIM(CVE_DOC) = TRIM(:cveDoc)
+""", nativeQuery = true)
+    List<Object[]> obtenerPartidasFactura(@Param("cveDoc") String cveDoc);
 }

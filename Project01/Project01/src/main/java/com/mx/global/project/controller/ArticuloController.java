@@ -20,6 +20,11 @@ public class ArticuloController {
         this.service = service;
     }
 
+    @GetMapping("/buscar")
+    public List<Object[]> buscarProductos(@RequestParam String term) {
+        return service.buscarPorDescripcion(term);
+    }
+
     @PostMapping
     public ResponseEntity<ArticuloDto> create(@RequestBody ArticuloDto dto) {
         try {
@@ -64,8 +69,7 @@ public class ArticuloController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-    
-    
+
     @GetMapping("/productosLista")
     public ResponseEntity<String> getAllProducts() {
         try {

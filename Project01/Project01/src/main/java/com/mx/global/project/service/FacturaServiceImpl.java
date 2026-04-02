@@ -8,8 +8,10 @@ import com.mx.global.project.dto.ParFactP01Dto;
 import com.mx.global.project.dto.PedidoRequestDto;
 import com.mx.global.project.entity.Factura;
 import com.mx.global.project.mapper.FacturaMapper;
+import com.mx.global.project.repository.ArticuloRepository;
 import com.mx.global.project.repository.ClientRepository;
 import com.mx.global.project.repository.FacturaRepository;
+import com.mx.global.project.repository.ParFactP01Repository;
 import com.mx.global.project.repository.VendorRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,7 @@ import javax.transaction.Transactional;
 import java.time.temporal.TemporalAdjusters;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,13 +35,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class FacturaServiceImpl implements FacturaService {
 
     private final FacturaRepository facturaRepository;
+    private final ParFactP01Repository parFactP01Repository;
+
     private final FacturaMapper facturaMapper;
     private final ParFactP01Service parFactP01Service;
     private final BitaService bitaService;
     private final ObsDocf01Service obsService;
     private final DoctosigfService doctosigfService;
     private final ClientRepository clientRepository;
+    private final ArticuloRepository articuloRepository;
     private final VendorRepository vendedorRepository;
+
     private final TransactionTemplate transactionTemplate;
 
     public FacturaServiceImpl(FacturaRepository facturaRepository,
@@ -48,7 +55,8 @@ public class FacturaServiceImpl implements FacturaService {
             ClientRepository clientRepository,
             VendorRepository vendedorRepository,
             ObsDocf01Service obsService,
-            DoctosigfService doctosigfService, TransactionTemplate trans) { // Añadido al constructor
+            DoctosigfService doctosigfService, TransactionTemplate trans, ParFactP01Repository par,
+            ArticuloRepository articulo) { // Añadido al constructor
         this.facturaRepository = facturaRepository;
         this.facturaMapper = facturaMapper;
         this.parFactP01Service = parFactP01Service;
@@ -58,6 +66,8 @@ public class FacturaServiceImpl implements FacturaService {
         this.obsService = obsService;
         this.doctosigfService = doctosigfService;
         this.transactionTemplate = trans;
+        this.parFactP01Repository = par;
+        this.articuloRepository = articulo;
     }
 
     public Page<Map<String, Object>> obtenerPedidos(Pageable pageable) {
@@ -74,44 +84,151 @@ public class FacturaServiceImpl implements FacturaService {
         return facturaRepository.buscarPorCliente(nombreCliente);
     }
 
+    @Transactional
+    public void actualizarTotalesFactura(String cveDoc, Double subtotal, Double iva, Double total) {
+        int filas = facturaRepository.actualizarTotalesFactura(
+                subtotal,
+                iva,
+                total,
+                cveDoc
+        );
+        if (filas == 0) {
+            throw new RuntimeException("No se encontro la factura con CVE_DOC: " + cveDoc);
+        }
+    }
+
     @Override
     @Transactional
-    public ResponseEntity<?> updatePedidoCompleto(PedidoRequestDto pedidoRequest) {
+    public boolean asignarClienteAFactura(String cveDoc, String cveCliente) {
+        int actualizados = facturaRepository.actualizarCliente(cveCliente, cveDoc);
+        return actualizados > 0;
+    }
+
+    @Override
+    public ResponseEntity<?> actualizarPedidoCompleto(String cveDoc, PedidoRequestDto pedidoRequest) {
 
         FacturaDto facturaDto = pedidoRequest.getFactura();
         List<ParFactP01Dto> partidasDto = pedidoRequest.getPartidas();
 
-        if (facturaDto.getCveDoc() == null) {
-            return ResponseEntity.badRequest().body("El documento es obligatorio");
+        facturaDto.setCveDoc(cveDoc);
+
+        // ---------------------------------------------------------
+        // BLOQUE 0: Obtener partidas actuales para ajustar inventario
+        // ---------------------------------------------------------
+        List<Object[]> partidasActuales = parFactP01Repository.obtenerPartidasPedido(cveDoc);
+
+        // ---------------------------------------------------------
+        // BLOQUE 1: Restar pendientes de surtir del inventario actual
+        // ---------------------------------------------------------
+        transactionTemplate.execute(status -> {
+
+            for (Object[] row : partidasActuales) {
+
+                String cveArt = (String) row[0];
+                Double cant = ((Number) row[1]).doubleValue();
+
+                articuloRepository.actualizarClaveArticulo(-cant, cveArt);
+            }
+
+            return null;
+        });
+
+        // ---------------------------------------------------------
+        // BLOQUE 2: Eliminar partidas existentes
+        // ---------------------------------------------------------
+        transactionTemplate.execute(status -> {
+            parFactP01Repository.eliminarPartidasFactura(cveDoc);
+            parFactP01Repository.flush();
+            return null;
+        });
+
+        // ---------------------------------------------------------
+        // BLOQUE 3: Insertar nuevas partidas
+        // ---------------------------------------------------------
+        transactionTemplate.execute(status -> {
+
+            int numeroPartida = 1;
+
+            String cveDocReal = facturaRepository.obtenerCveDocReal(cveDoc);
+
+            for (ParFactP01Dto p : partidasDto) {
+
+                p.setCveDoc(cveDocReal);
+                p.setNumPar(numeroPartida++);
+
+            }
+
+            parFactP01Service.createPartidasFactura(partidasDto);
+
+            return null;
+        });
+        // ---------------------------------------------------------
+        // BLOQUE 5: Actualizar totales de la factura
+        // ---------------------------------------------------------
+        transactionTemplate.execute(status -> {
+
+            facturaRepository.actualizarTotalesFactura(
+                    facturaDto.getCanTot(),
+                    facturaDto.getImpTot4(),
+                    facturaDto.getImporte(),
+                    cveDoc
+            );
+
+            facturaRepository.flush();
+
+            return null;
+        });
+
+        // ---------------------------------------------------------
+        // BLOQUE 6: Liberar bloqueo del documento
+        // ---------------------------------------------------------
+        transactionTemplate.execute(status -> {
+
+            facturaRepository.liberarBloqueoDocumento(cveDoc);
+            facturaRepository.flush();
+
+            return null;
+        });
+
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public Map<String, Object> buscarPedidoConPartidas(String pedido) {
+
+        List<Object[]> resultado = facturaRepository.buscarPedidoConPartidas(pedido);
+
+        Map<String, Object> factura = new HashMap<>();
+        List<Map<String, Object>> partidas = new ArrayList<>();
+
+        for (Object[] row : resultado) {
+
+            if (factura.isEmpty()) {
+                factura.put("cveDoc", row[0]);
+                factura.put("fechaDoc", row[1]);
+                factura.put("total", row[2]);
+                factura.put("nombreCliente", row[3]);
+            }
+
+            if (row[4] != null) {
+
+                Map<String, Object> partida = new HashMap<>();
+
+                partida.put("cveArt", row[5]);
+                partida.put("descrArt", row[6]);
+                partida.put("cant", row[7]);
+                partida.put("totPartida", row[8]);
+
+                partidas.add(partida);
+            }
         }
 
-        Optional<Factura> facturaExistente
-                = facturaRepository.findById(facturaDto.getCveDoc());
+        Map<String, Object> response = new HashMap<>();
 
-        if (facturaExistente.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+        response.put("factura", factura);
+        response.put("partidas", partidas);
 
-        Factura factura = facturaExistente.get();
-
-        // actualizar campos editables
-        factura.setFechaVen(facturaDto.getFechaVen());
-        factura.setCanTot(facturaDto.getCanTot());
-        factura.setImpTot4(facturaDto.getImpTot4());
-        factura.setImporte(facturaDto.getImporte());
-
-        facturaRepository.save(factura);
-        facturaRepository.flush();
-
-        // actualizar partidas
-        parFactP01Service.updatePartidasFactura(
-                facturaDto.getCveDoc(),
-                partidasDto
-        );
-
-        return ResponseEntity.ok(
-                facturaMapper.toDto(factura)
-        );
+        return response;
     }
 
     @Override
@@ -716,14 +833,20 @@ public class FacturaServiceImpl implements FacturaService {
     @Transactional
     @Override
     public void eliminarPedido(String cveDoc) {
+
         Optional<Map<String, Object>> factura = facturaRepository.findFacturaData(cveDoc);
 
         if (factura.isPresent()) {
-            int partidas = facturaRepository.countPartidas(cveDoc);
 
-            System.out.println("Eliminando Factura: " + factura.get().get("CVE_DOC"));
-            System.out.println("Total de partidas a borrar en PAR_FACTP01: " + partidas);
-            System.out.println("---------------------------------");
+            List<Object[]> partidas = facturaRepository.obtenerPartidasFactura(cveDoc);
+
+            for (Object[] row : partidas) {
+
+                String cveArt = (String) row[0];
+                Double cant = ((Number) row[1]).doubleValue();
+
+                articuloRepository.actualizarClaveArticulo(-cant, cveArt);
+            }
 
             facturaRepository.deleteBita(cveDoc);
             facturaRepository.deleteObs(cveDoc);
@@ -731,8 +854,9 @@ public class FacturaServiceImpl implements FacturaService {
             facturaRepository.deleteFact(cveDoc);
 
             System.out.println("Eliminacion completada con exito para: " + cveDoc);
+
         } else {
-            System.out.println("No se encontr la factura " + cveDoc + " para eliminar.");
+            System.out.println("No se encontro la factura " + cveDoc + " para eliminar.");
         }
     }
 

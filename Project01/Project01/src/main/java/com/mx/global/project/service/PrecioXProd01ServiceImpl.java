@@ -8,13 +8,17 @@ import com.mx.global.project.entity.PrecioXProd01;
 import com.mx.global.project.entity.PrecioXProd01Id;
 import com.mx.global.project.mapper.PrecioXProd01Mapper;
 import com.mx.global.project.repository.PrecioXProd01Repository;
+import java.math.BigDecimal;
+import java.util.HashMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.http.MediaType;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+import javax.transaction.Transactional;
 
 @Service
 public class PrecioXProd01ServiceImpl implements PrecioXProd01Service {
@@ -97,5 +101,35 @@ public class PrecioXProd01ServiceImpl implements PrecioXProd01Service {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(mapperObj.writeValueAsString(dtos));
+    }
+
+    @Override
+    @Transactional
+    public Map<String, BigDecimal> obtenerPreciosActualizados(String cvePrecio, List<String> listaCveArt) {
+        List<Object[]> resultados = repository.obtenerPreciosActualizados(cvePrecio, listaCveArt);
+
+        Map<String, BigDecimal> preciosMap = new HashMap<>();
+        for (Object[] row : resultados) {
+            String cveArt = (String) row[0];
+
+            Object precioObj = row[1];
+            BigDecimal precio;
+
+            if (precioObj instanceof BigDecimal) {
+                precio = (BigDecimal) precioObj;
+            } else if (precioObj instanceof Double) {
+                precio = BigDecimal.valueOf((Double) precioObj);
+            } else if (precioObj instanceof Float) {
+                precio = BigDecimal.valueOf((Float) precioObj);
+            } else if (precioObj instanceof Number) {
+                precio = BigDecimal.valueOf(((Number) precioObj).doubleValue());
+            } else {
+                precio = BigDecimal.ZERO;
+            }
+
+            preciosMap.put(cveArt, precio);
+        }
+
+        return preciosMap;
     }
 }

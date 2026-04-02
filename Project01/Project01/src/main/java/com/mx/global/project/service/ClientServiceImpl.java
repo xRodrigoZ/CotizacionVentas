@@ -30,23 +30,30 @@ public class ClientServiceImpl implements ClientService {
         this.clientMapper = clientMapper;
     }
 
+    public List<Object[]> buscarClientesPorNombre(String term) {
+        if (term == null || term.isEmpty()) {
+            return List.of(); 
+        }
+        return clientRepository.buscarCveYNombre(term);
+    }
+
     @Override
     public ResponseEntity<ClientDto> createClient(ClientDto clientDto) {
-        
+
         // 1. Sanitizar los datos de entrada ANTES de mapear
         sanitizeClient(clientDto);
 
         // 2. Lógica de generación de clave (Secuencial Global a prueba de fallos)
-        String prefix = (clientDto.getNombre() != null && clientDto.getNombre().length() >= 3) 
-                        ? clientDto.getNombre().substring(0, 3).toUpperCase() 
-                        : "CLI";
+        String prefix = (clientDto.getNombre() != null && clientDto.getNombre().length() >= 3)
+                ? clientDto.getNombre().substring(0, 3).toUpperCase()
+                : "CLI";
 
         String nextClave;
 
         try {
             List<String> claves = clientRepository.findClavesConFormato();
             int maxNumber = 0;
-            
+
             for (String claveDb : claves) {
                 try {
                     String numStr = claveDb.substring(4).trim();
@@ -58,10 +65,10 @@ public class ClientServiceImpl implements ClientService {
                     // Ignorar basura
                 }
             }
-            
+
             int nextNumber = maxNumber + 1;
             nextClave = prefix + "-" + String.format("%03d", nextNumber);
-            
+
         } catch (Exception e) {
             nextClave = generarClaveFallback(prefix);
         }
@@ -71,7 +78,7 @@ public class ClientServiceImpl implements ClientService {
 
         // --- Lógica de campos dependientes y obligatorios ---
         client.setClave(nextClave);
-        client.setMatriz(nextClave); 
+        client.setMatriz(nextClave);
         client.setUuid(UUID.randomUUID().toString().toUpperCase());
         client.setVersionSinc(new Timestamp(System.currentTimeMillis()));
 
@@ -210,101 +217,251 @@ public class ClientServiceImpl implements ClientService {
 
     // --- EL MÉTODO DE SANITIZACIÓN RESTAURADO ---
     private void sanitizeClient(ClientDto dto) {
-        
+
         // Cadenas de texto principales
-        if (dto.getStatus() == null) dto.setStatus("A");
-        if (dto.getNombre() == null) dto.setNombre("");
-        if (dto.getRfc() == null) dto.setRfc(null);
-        if (dto.getCalle() == null) dto.setCalle(null);
-        if (dto.getNumInt() == null) dto.setNumInt(null);
-        if (dto.getNumExt() == null) dto.setNumExt(null);
-        if (dto.getCruzamientos() == null) dto.setCruzamientos(null);
-        if (dto.getCruzamientos2() == null) dto.setCruzamientos2(null);
-        if (dto.getColonia() == null) dto.setColonia(null);
-        if (dto.getCodigo() == null) dto.setCodigo(null);
-        if (dto.getLocalidad() == null) dto.setLocalidad(null);
-        if (dto.getMunicipio() == null) dto.setMunicipio(null);
-        if (dto.getEstado() == null) dto.setEstado(null);
-        if (dto.getPais() == null) dto.setPais("");
-        if (dto.getNacionalidad() == null) dto.setNacionalidad(null);
-        if (dto.getReferDir() == null) dto.setReferDir(null);
-        if (dto.getTelefono() == null) dto.setTelefono(null);
-        if (dto.getClasific() == null) dto.setClasific(null);
-        if (dto.getFax() == null) dto.setFax(null);
-        if (dto.getPagWeb() == null) dto.setPagWeb(null);
-        if (dto.getCurp() == null) dto.setCurp(null);
-        if (dto.getCveZona() == null) dto.setCveZona("");
-        
+        if (dto.getStatus() == null) {
+            dto.setStatus("A");
+        }
+        if (dto.getNombre() == null) {
+            dto.setNombre("");
+        }
+        if (dto.getRfc() == null) {
+            dto.setRfc(null);
+        }
+        if (dto.getCalle() == null) {
+            dto.setCalle(null);
+        }
+        if (dto.getNumInt() == null) {
+            dto.setNumInt(null);
+        }
+        if (dto.getNumExt() == null) {
+            dto.setNumExt(null);
+        }
+        if (dto.getCruzamientos() == null) {
+            dto.setCruzamientos(null);
+        }
+        if (dto.getCruzamientos2() == null) {
+            dto.setCruzamientos2(null);
+        }
+        if (dto.getColonia() == null) {
+            dto.setColonia(null);
+        }
+        if (dto.getCodigo() == null) {
+            dto.setCodigo(null);
+        }
+        if (dto.getLocalidad() == null) {
+            dto.setLocalidad(null);
+        }
+        if (dto.getMunicipio() == null) {
+            dto.setMunicipio(null);
+        }
+        if (dto.getEstado() == null) {
+            dto.setEstado(null);
+        }
+        if (dto.getPais() == null) {
+            dto.setPais("");
+        }
+        if (dto.getNacionalidad() == null) {
+            dto.setNacionalidad(null);
+        }
+        if (dto.getReferDir() == null) {
+            dto.setReferDir(null);
+        }
+        if (dto.getTelefono() == null) {
+            dto.setTelefono(null);
+        }
+        if (dto.getClasific() == null) {
+            dto.setClasific(null);
+        }
+        if (dto.getFax() == null) {
+            dto.setFax(null);
+        }
+        if (dto.getPagWeb() == null) {
+            dto.setPagWeb(null);
+        }
+        if (dto.getCurp() == null) {
+            dto.setCurp(null);
+        }
+        if (dto.getCveZona() == null) {
+            dto.setCveZona("");
+        }
+
         // Configuraciones SAE
-        if (dto.getImprimir() == null) dto.setImprimir("S");
+        if (dto.getImprimir() == null) {
+            dto.setImprimir("S");
+        }
         if (dto.getMail() == null || dto.getMail().trim().isEmpty()) {
             dto.setMail((dto.getEmailPred() != null && !dto.getEmailPred().isEmpty()) ? "S" : "N");
         }
-        if (dto.getNivelSec() == null) dto.setNivelSec(0);
-        if (dto.getEnvioSilen() == null) dto.setEnvioSilen("N");
-        if (dto.getEmailPred() == null) dto.setEmailPred(null);
-        if (dto.getDiaRev() == null) dto.setDiaRev(null);
-        if (dto.getDiaPago() == null) dto.setDiaPago(null);
-        if (dto.getConCredito() == null) dto.setConCredito("S");
-        
+        if (dto.getNivelSec() == null) {
+            dto.setNivelSec(0);
+        }
+        if (dto.getEnvioSilen() == null) {
+            dto.setEnvioSilen("N");
+        }
+        if (dto.getEmailPred() == null) {
+            dto.setEmailPred(null);
+        }
+        if (dto.getDiaRev() == null) {
+            dto.setDiaRev(null);
+        }
+        if (dto.getDiaPago() == null) {
+            dto.setDiaPago(null);
+        }
+        if (dto.getConCredito() == null) {
+            dto.setConCredito("S");
+        }
+
         // Numéricos
-        if (dto.getDiasCred() == null) dto.setDiasCred(0);
-        if (dto.getLimCred() == null) dto.setLimCred(0.0);
-        if (dto.getSaldo() == null) dto.setSaldo(0.0);
-        if (dto.getListaPrec() == null) dto.setListaPrec(null);
-        if (dto.getCveBita() == null) dto.setCveBita(null);
-        if (dto.getUltPagoM() == null) dto.setUltPagoM(0.0);
-        if (dto.getDescuento() == null) dto.setDescuento(null);
-        if (dto.getUltCompM() == null) dto.setUltCompM(null);
-        if (dto.getVentas() == null) dto.setVentas(0.0);
-        if (dto.getCveObs() == null) dto.setCveObs(0);
-        
+        if (dto.getDiasCred() == null) {
+            dto.setDiasCred(0);
+        }
+        if (dto.getLimCred() == null) {
+            dto.setLimCred(0.0);
+        }
+        if (dto.getSaldo() == null) {
+            dto.setSaldo(0.0);
+        }
+        if (dto.getListaPrec() == null) {
+            dto.setListaPrec(null);
+        }
+        if (dto.getCveBita() == null) {
+            dto.setCveBita(null);
+        }
+        if (dto.getUltPagoM() == null) {
+            dto.setUltPagoM(0.0);
+        }
+        if (dto.getDescuento() == null) {
+            dto.setDescuento(null);
+        }
+        if (dto.getUltCompM() == null) {
+            dto.setUltCompM(null);
+        }
+        if (dto.getVentas() == null) {
+            dto.setVentas(0.0);
+        }
+        if (dto.getCveObs() == null) {
+            dto.setCveObs(0);
+        }
+
         // Referencias SAE
-        if (dto.getCveVend() == null) dto.setCveVend("    1");
-        if (dto.getTipoEmpresa() == null) dto.setTipoEmpresa("M");
-        if (dto.getMatriz() == null) dto.setMatriz(dto.getClave());
-        if (dto.getProspecto() == null) dto.setProspecto("N");
-        
+        if (dto.getCveVend() == null) {
+            dto.setCveVend("    1");
+        }
+        if (dto.getTipoEmpresa() == null) {
+            dto.setTipoEmpresa("M");
+        }
+        if (dto.getMatriz() == null) {
+            dto.setMatriz(dto.getClave());
+        }
+        if (dto.getProspecto() == null) {
+            dto.setProspecto("N");
+        }
+
         // Clonación de Dirección de Envío si no viene del frontend
-        if (dto.getCalleEnvio() == null) dto.setCalleEnvio(dto.getCalle());
-        if (dto.getNumIntEnvio() == null) dto.setNumIntEnvio(dto.getNumInt());
-        if (dto.getNumExtEnvio() == null) dto.setNumExtEnvio(dto.getNumExt());
-        if (dto.getCruzamientosEnvio() == null) dto.setCruzamientosEnvio(dto.getCruzamientos());
-        if (dto.getCruzamientosEnvio2() == null) dto.setCruzamientosEnvio2(dto.getCruzamientos2());
-        if (dto.getColoniaEnvio() == null) dto.setColoniaEnvio(dto.getColonia());
-        if (dto.getLocalidadEnvio() == null) dto.setLocalidadEnvio(dto.getLocalidad());
-        if (dto.getMunicipioEnvio() == null) dto.setMunicipioEnvio(dto.getMunicipio());
-        if (dto.getEstadoEnvio() == null) dto.setEstadoEnvio(dto.getEstado());
-        if (dto.getPaisEnvio() == null) dto.setPaisEnvio(dto.getPais());
-        if (dto.getCodigoEnvio() == null) dto.setCodigoEnvio(dto.getCodigo());
-        if (dto.getCveZonaEnvio() == null) dto.setCveZonaEnvio("");
-        if (dto.getReferenciaEnvio() == null) dto.setReferenciaEnvio(dto.getReferDir());
-        
-        
+        if (dto.getCalleEnvio() == null) {
+            dto.setCalleEnvio(dto.getCalle());
+        }
+        if (dto.getNumIntEnvio() == null) {
+            dto.setNumIntEnvio(dto.getNumInt());
+        }
+        if (dto.getNumExtEnvio() == null) {
+            dto.setNumExtEnvio(dto.getNumExt());
+        }
+        if (dto.getCruzamientosEnvio() == null) {
+            dto.setCruzamientosEnvio(dto.getCruzamientos());
+        }
+        if (dto.getCruzamientosEnvio2() == null) {
+            dto.setCruzamientosEnvio2(dto.getCruzamientos2());
+        }
+        if (dto.getColoniaEnvio() == null) {
+            dto.setColoniaEnvio(dto.getColonia());
+        }
+        if (dto.getLocalidadEnvio() == null) {
+            dto.setLocalidadEnvio(dto.getLocalidad());
+        }
+        if (dto.getMunicipioEnvio() == null) {
+            dto.setMunicipioEnvio(dto.getMunicipio());
+        }
+        if (dto.getEstadoEnvio() == null) {
+            dto.setEstadoEnvio(dto.getEstado());
+        }
+        if (dto.getPaisEnvio() == null) {
+            dto.setPaisEnvio(dto.getPais());
+        }
+        if (dto.getCodigoEnvio() == null) {
+            dto.setCodigoEnvio(dto.getCodigo());
+        }
+        if (dto.getCveZonaEnvio() == null) {
+            dto.setCveZonaEnvio("");
+        }
+        if (dto.getReferenciaEnvio() == null) {
+            dto.setReferenciaEnvio(dto.getReferDir());
+        }
 
         // Impuestos
-        if (dto.getDesImpu1() == null) dto.setDesImpu1("N");
-        if (dto.getDesImpu2() == null) dto.setDesImpu2("N");
-        if (dto.getDesImpu3() == null) dto.setDesImpu3("N");
-        if (dto.getDesImpu4() == null) dto.setDesImpu4("N");
-        if (dto.getDesImpu5() == null) dto.setDesImpu5("N");
-        if (dto.getDesImpu6() == null) dto.setDesImpu6("N");
-        if (dto.getDesImpu7() == null) dto.setDesImpu7("N");
-        if (dto.getDesImpu8() == null) dto.setDesImpu8("N");
-        if (dto.getDesPer() == null) dto.setDesPer("N");
-        
+        if (dto.getDesImpu1() == null) {
+            dto.setDesImpu1("N");
+        }
+        if (dto.getDesImpu2() == null) {
+            dto.setDesImpu2("N");
+        }
+        if (dto.getDesImpu3() == null) {
+            dto.setDesImpu3("N");
+        }
+        if (dto.getDesImpu4() == null) {
+            dto.setDesImpu4("N");
+        }
+        if (dto.getDesImpu5() == null) {
+            dto.setDesImpu5("N");
+        }
+        if (dto.getDesImpu6() == null) {
+            dto.setDesImpu6("N");
+        }
+        if (dto.getDesImpu7() == null) {
+            dto.setDesImpu7("N");
+        }
+        if (dto.getDesImpu8() == null) {
+            dto.setDesImpu8("N");
+        }
+        if (dto.getDesPer() == null) {
+            dto.setDesPer("N");
+        }
+
         // Facturación SAT
-        if (dto.getUsoCfdi() == null) dto.setUsoCfdi(null);
-        if (dto.getCvePaisSat() == null) dto.setCvePaisSat(null);
-        if (dto.getNumIdRegFiscal() == null) dto.setNumIdRegFiscal(null);
-        if (dto.getFormaDePagoSat() == null) dto.setFormaDePagoSat(null);
-        if (dto.getAddendaG() == null) dto.setAddendaG(null);
-        if (dto.getAddendaE() == null) dto.setAddendaE(null);
-        if (dto.getAddendaT() == null) dto.setAddendaT(null);
-        if (dto.getUbicacionR() == null) dto.setUbicacionR(null);
-        if (dto.getRegFiscal() == null) dto.setRegFiscal(null);
-        if (dto.getValRfc() == null) dto.setValRfc(0);
-        if (dto.getNombreComercial() == null) dto.setNombreComercial("");
+        if (dto.getUsoCfdi() == null) {
+            dto.setUsoCfdi(null);
+        }
+        if (dto.getCvePaisSat() == null) {
+            dto.setCvePaisSat(null);
+        }
+        if (dto.getNumIdRegFiscal() == null) {
+            dto.setNumIdRegFiscal(null);
+        }
+        if (dto.getFormaDePagoSat() == null) {
+            dto.setFormaDePagoSat(null);
+        }
+        if (dto.getAddendaG() == null) {
+            dto.setAddendaG(null);
+        }
+        if (dto.getAddendaE() == null) {
+            dto.setAddendaE(null);
+        }
+        if (dto.getAddendaT() == null) {
+            dto.setAddendaT(null);
+        }
+        if (dto.getUbicacionR() == null) {
+            dto.setUbicacionR(null);
+        }
+        if (dto.getRegFiscal() == null) {
+            dto.setRegFiscal(null);
+        }
+        if (dto.getValRfc() == null) {
+            dto.setValRfc(0);
+        }
+        if (dto.getNombreComercial() == null) {
+            dto.setNombreComercial("");
+        }
     }
 
     private String generarClaveFallback(String prefix) {
@@ -312,7 +469,6 @@ public class ClientServiceImpl implements ClientService {
     }
 
     // ... (El resto de tus métodos: getClientByClave, getClientsByCveVend, etc., se mantienen igual)
-
     @Override
     public ResponseEntity<ClientDto> getClientByClave(String clave) {
         Client client = clientRepository.findById(clave)

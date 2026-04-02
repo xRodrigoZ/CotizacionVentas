@@ -43,6 +43,14 @@ public interface FacturaService {
     List<Map<String, Object>> buscarPorPedido(String pedido);
 
     List<Map<String, Object>> buscarPorCliente(String nombreCliente);
+
     ResponseEntity<FacturaDto> actualizarPedido(String claveDoc, PedidoRequestDto pedidoRequest);
-    ResponseEntity<?> updatePedidoCompleto(PedidoRequestDto pedidoRequest);
+
+    Map<String, Object> buscarPedidoConPartidas(String pedido);
+
+    boolean asignarClienteAFactura(String cveDoc, String cveCliente);
+
+    void actualizarTotalesFactura(String cveDoc, Double subtotal, Double iva, Double total);
+
+    ResponseEntity<?> actualizarPedidoCompleto(String cveDoc, PedidoRequestDto pedidoRequest);
 }

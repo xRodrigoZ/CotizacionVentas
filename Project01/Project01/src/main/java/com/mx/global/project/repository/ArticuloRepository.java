@@ -25,4 +25,14 @@ public interface ArticuloRepository extends JpaRepository<Articulo, String> {
             @Param("pendSurt") Double pendSurt,
             @Param("cveArt") String cveArt
     );
+
+    @Query(value = "SELECT cve_art, descr FROM INVE01 WHERE LOWER(descr) LIKE '%' || LOWER(:term) || '%'", nativeQuery = true)
+    List<Object[]> buscarCveYDescripcion(@Param("term") String term);
+
+    @Query(value = """
+SELECT CVE_ART, CANT
+FROM PAR_FACTP01
+WHERE LTRIM(RTRIM(CVE_DOC)) = :cveDoc
+""", nativeQuery = true)
+    List<Object[]> obtenerPartidasPedido(@Param("cveDoc") String cveDoc);
 }

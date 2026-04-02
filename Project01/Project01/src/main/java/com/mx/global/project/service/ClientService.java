@@ -20,4 +20,6 @@ public interface ClientService {
     ResponseEntity<Void> deleteClient(String clave);
     
     ResponseEntity<String> allClients() throws JsonProcessingException;
+    
+    List<Object[]> buscarClientesPorNombre(String term);
 }
