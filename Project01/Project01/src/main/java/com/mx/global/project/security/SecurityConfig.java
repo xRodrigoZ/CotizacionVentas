@@ -1,5 +1,4 @@
-/* Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+/* Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mx.global.project.security;
 
@@ -42,18 +41,18 @@ public class SecurityConfig {
         return http.build();
     }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(List.of("Authorization"));
-        configuration.setAllowCredentials(true);
+   // @Bean
+   // public CorsConfigurationSource corsConfigurationSource() {
+   //     CorsConfiguration configuration = new CorsConfiguration();
+   //     configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+   //     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+   //     configuration.setAllowedHeaders(List.of("*"));
+   //     configuration.setExposedHeaders(List.of("Authorization"));
+   //     configuration.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
-    }
+   //     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+   //     source.registerCorsConfiguration("/**", configuration);
+   //     return source;
+   // }
 
 }
