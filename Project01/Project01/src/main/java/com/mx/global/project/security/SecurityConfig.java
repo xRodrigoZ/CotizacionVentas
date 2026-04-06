@@ -33,6 +33,7 @@ public class SecurityConfig {
             .authorizeRequests()
                 .antMatchers("/api/vendedor/login").permitAll()
                 .antMatchers("/api/vendedor/todos").permitAll()
+		.antMatchers("/api/facturas/facturaC").permitAll()
 
                 .anyRequest().authenticated()
             .and()
