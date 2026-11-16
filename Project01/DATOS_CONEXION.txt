@@ -1,0 +1,51 @@
+CONFIGURACION DE CONEXION FIREBIRD
+
+DATOS DE CONEXION ACTUAL (Computadora local)
+==============================================
+
+Host: localhost
+Puerto: 3050
+Ruta de archivo: /home/kin/Descargas/SAE90EMPRE01.FDB
+Usuario: SYSDBA
+Contraseña: masterkey
+
+URL de conexión JDBC:
+jdbc:firebirdsql://localhost:3050/home/kin/Descargas/SAE90EMPRE01.FDB
+
+CAMBIOS PARA OTRA COMPUTADORA
+==============================
+
+Para cambiar la configuración a otra computadora, edita el archivo:
+/Project01/src/main/resources/application.yml
+
+Reemplaza los siguientes parámetros en la sección datasource:
+
+1. URL: jdbc:firebirdsql://[HOST]:[PUERTO]/[RUTA_LOCAL_BD]
+   - [HOST]: IP o nombre del servidor (localhost si es local)
+   - [PUERTO]: Puerto de Firebird (default 3050)
+   - [RUTA_LOCAL_BD]: Ruta completa al archivo .FDB en esa computadora
+
+2. username: Usuario de Firebird (default SYSDBA)
+
+3. password: Contraseña de Firebird (default masterkey)
+
+EJEMPLO PARA OTRA MAQUINA:
+-------------------------
+Si la base de datos está en: D:\bases_datos\SAE90EMPRE01.FDB
+
+La configuración sería:
+  datasource:
+    url: jdbc:firebirdsql://localhost:3050/D:/bases_datos/SAE90EMPRE01.FDB
+    username: SYSDBA
+    password: masterkey
+    driver-class-name: org.firebirdsql.jdbc.FBDriver
+
+NOTAS IMPORTANTES:
+==================
+- El driver JDBC usado es: org.firebirdsql.jdbc.FBDriver
+- La clase de configuración está en: com.mx.global.config.FirebirdDataSourceConfig
+- Se usa HikariCP para gestionar el pool de conexiones
+- Si Firebird está instalado con otra contraseña, cambiar el valor de password
+- Para conexiones remotas, cambiar localhost por la IP del servidor Firebird
+- El puerto por defecto de Firebird es 3050
+- La ruta del archivo debe ser la ruta completa y accesible desde la máquina

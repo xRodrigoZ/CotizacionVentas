@@ -1,0 +1,52 @@
+DATOS DE CONEXION FIREBIRD
+
+MAQUINA ACTUAL
+==============
+Host:       localhost
+Puerto:     3050
+Usuario:    SYSDBA
+Contraseña: masterkey
+BD:         /home/kin/Descargas/SAE90EMPRE01.FDB
+
+Archivo a editar para cambiar:
+src/main/resources/application.yml
+
+Parámetros a cambiar:
+  spring.datasource.url
+  spring.datasource.username
+  spring.datasource.password
+
+
+CAMBIOS NECESARIOS PARA OTRA COMPUTADORA
+==========================================
+
+1. Host y Puerto:
+   - Si es local en otra PC: localhost:3050
+   - Si es servidor remoto: IP_SERVIDOR:3050
+
+2. Ruta de la base de datos:
+   - Windows: D:/datos/SAE90EMPRE01.FDB
+   - Linux: /home/usuario/datos/SAE90EMPRE01.FDB
+   - Mac: /Users/usuario/datos/SAE90EMPRE01.FDB
+
+3. Credenciales:
+   - Usuario: probablemente SYSDBA
+   - Contraseña: cambiar si se modificó en Firebird
+
+4. Formato URL JDBC:
+   jdbc:firebirdsql://[HOST]:[PUERTO]/[RUTA_BD_COMPLETA]
+
+EJEMPLO:
+jdbc:firebirdsql://192.168.1.100:3050/C:/Bases/SAE90EMPRE01.FDB
+
+
+POOL DE CONEXIONES CONFIGURADO
+===============================
+- Máximo de conexiones: 10
+- Conexiones minimas: 2
+- Timeout conexión: 30 seg
+- Timeout inactividad: 10 min
+- Vida máxima: 30 min
+
+Estos valores están en:
+src/main/java/com/mx/global/config/FirebirdDataSourceConfig.java

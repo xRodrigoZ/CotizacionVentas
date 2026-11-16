@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@SpringBootApplication(scanBasePackages = "com.mx.global.project")
+@SpringBootApplication(scanBasePackages = {"com.mx.global.project", "com.mx.global.config"})
 public class Aplicacion {
 
     public static void main(String[] args) {

@@ -1,0 +1,117 @@
+CONFIGURACION DE FIREBIRD - CONEXION A BASE DE DATOS
+
+DATOS ACTUALES DE CONEXION
+==========================
+
+Parametros de conexion:
+  Host:        localhost
+  Puerto:      3050
+  Usuario:     SYSDBA
+  Contraseña:  masterkey
+  Archivo BD:  /home/kin/Descargas/SAE90EMPRE01.FDB
+
+URL JDBC:
+jdbc:firebirdsql://localhost:3050/home/kin/Descargas/SAE90EMPRE01.FDB
+
+
+ARCHIVOS CONFIGURADOS
+=====================
+
+1. /src/main/resources/application.yml
+   - Archivo principal de configuración
+   - Contiene datos de conexión a Firebird
+   - Incluye configuración de Hibernate y logging
+
+2. /src/main/resources/application-dev.yml
+   - Perfil de desarrollo
+   - Habilita debug y logging detallado
+   - Validación de esquema
+
+3. /src/main/resources/application-prod.yml
+   - Perfil de producción
+   - Logging reducido a información esencial
+   - Mejor rendimiento
+
+4. /src/main/java/com/mx/global/config/FirebirdDataSourceConfig.java
+   - Clase de configuración de DataSource
+   - Configura pool de conexiones HikariCP
+   - Parametros:
+     * Maximum Pool Size: 10 conexiones
+     * Minimum Idle: 2 conexiones
+     * Connection Timeout: 30 segundos
+     * Idle Timeout: 10 minutos
+     * Max Lifetime: 30 minutos
+
+5. /src/main/java/com/mx/global/Aplicacion.java
+   - Actualizado para escanear paquete de config
+
+
+COMO CAMBIAR LA CONFIGURACION EN OTRA COMPUTADORA
+==================================================
+
+Opcion 1: Editar application.yml directamente
+----------------------------------------------
+Abre el archivo /src/main/resources/application.yml y reemplaza:
+
+spring:
+  datasource:
+    url: jdbc:firebirdsql://[HOST]:[PUERTO]/[RUTA_BD]
+    username: [USUARIO]
+    password: [CONTRASEÑA]
+
+Ejemplo para otra máquina con BD en D:\datos\SAE90EMPRE01.FDB:
+spring:
+  datasource:
+    url: jdbc:firebirdsql://localhost:3050/D:/datos/SAE90EMPRE01.FDB
+    username: SYSDBA
+    password: masterkey
+
+
+Opcion 2: Variables de entorno
+------------------------------
+Se pueden utilizar variables de entorno en application.yml:
+
+spring:
+  datasource:
+    url: jdbc:firebirdsql://${FB_HOST:localhost}:${FB_PORT:3050}${FB_PATH:/home/kin/Descargas/SAE90EMPRE01.FDB}
+    username: ${FB_USER:SYSDBA}
+    password: ${FB_PASSWORD:masterkey}
+
+Luego ejecutar con:
+java -jar app.jar -DFB_HOST=192.168.1.100 -DFB_PORT=3050
+
+
+Opcion 3: Archivo .properties externo
+-------------------------------------
+Crear archivo firebird.properties y ejecutar:
+java -jar app.jar --spring.config.additional-location=file:/path/to/firebird.properties
+
+Contenido del archivo:
+spring.datasource.url=jdbc:firebirdsql://localhost:3050/D:/datos/SAE90EMPRE01.FDB
+spring.datasource.username=SYSDBA
+spring.datasource.password=masterkey
+
+
+NOTAS IMPORTANTES
+=================
+
+- Ruta en Windows: usar / en lugar de \ (D:/datos/BD.FDB)
+- Ruta en Linux: usar ruta absoluta (/home/user/datos/BD.FDB)
+- Si Firebird está en otra máquina: cambiar localhost por la IP
+- Verificar que Firebird esté iniciado en puerto 3050
+- La contraseña por defecto de SYSDBA es "masterkey"
+- Si cambias la contraseña, actualizar en el archivo de configuración
+- No guardar contraseñas en control de versiones (usar variables de entorno)
+
+
+COMO EJECUTAR CON DIFERENTES PERFILES
+======================================
+
+Desarrollo (debug activado):
+java -jar app.jar --spring.profiles.active=dev
+
+Producción:
+java -jar app.jar --spring.profiles.active=prod
+
+Default (application.yml):
+java -jar app.jar
