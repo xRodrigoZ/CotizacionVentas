@@ -1,0 +1,6 @@
+target/
+.git/
+.vscode/
+*.log
+*.err
+cp.txt

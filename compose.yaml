@@ -1,0 +1,64 @@
+services:
+  firebird:
+    image: ${FIREBIRD_IMAGE:-firebirdsql/firebird:3.0.13}
+    environment:
+      FIREBIRD_ROOT_PASSWORD: ${FIREBIRD_ROOT_PASSWORD:?Define FIREBIRD_ROOT_PASSWORD en el archivo .env}
+    volumes:
+      - firebird-data:/var/lib/firebird/data
+      - type: bind
+        source: ${FIREBIRD_BACKUP_PATH:?Define FIREBIRD_BACKUP_PATH en el archivo .env}
+        target: /backup/SAE90Empre01.fbk
+        read_only: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/3050'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  restore-database:
+    image: ${FIREBIRD_IMAGE:-firebirdsql/firebird:3.0.13}
+    entrypoint: ["/bin/bash", "/usr/local/bin/restore-database.sh"]
+    environment:
+      FIREBIRD_ROOT_PASSWORD: ${FIREBIRD_ROOT_PASSWORD:?Define FIREBIRD_ROOT_PASSWORD en el archivo .env}
+      FIREBIRD_DATA: /var/lib/firebird/data
+    volumes:
+      - firebird-data:/var/lib/firebird/data
+      - type: bind
+        source: ${FIREBIRD_BACKUP_PATH:?Define FIREBIRD_BACKUP_PATH en el archivo .env}
+        target: /backup/SAE90Empre01.fbk
+        read_only: true
+      - ./docker/firebird/restore-database.sh:/usr/local/bin/restore-database.sh:ro
+    depends_on:
+      firebird:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ./Project01/Project01
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:firebirdsql://firebird:3050//var/lib/firebird/data/SAE90Empre01.fdb?charSet=UTF8
+      SPRING_DATASOURCE_USERNAME: SYSDBA
+      SPRING_DATASOURCE_PASSWORD: ${FIREBIRD_ROOT_PASSWORD:?Define FIREBIRD_ROOT_PASSWORD en el archivo .env}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      restore-database:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../sprint_cotiza
+      dockerfile: Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  firebird-data:

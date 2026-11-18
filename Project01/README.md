@@ -58,3 +58,25 @@ Repository	Realiza las consultas a la base de datos.
 Entity	Representa la tabla en la base de datos.
 DTO	Formato de datos para el exterior.
 Mapper	Traduce entre Entity y DTO.
+
+## Ejecutar frontend, backend y Firebird con Docker
+
+La composicion `compose.yaml` de la raiz del repositorio levanta el frontend, el backend Spring Boot y Firebird. El frontend queda disponible en `http://localhost:3000`; el backend tambien se publica en `http://localhost:8080`.
+
+Requisitos:
+
+- Docker Desktop con Docker Compose.
+- El repositorio del frontend clonado como carpeta hermana en `../sprint_cotiza`.
+- El respaldo Firebird `.fbk` disponible en el host.
+
+Desde la raiz de `CotizacionVentas`, crea el archivo `.env` a partir de `.env.example`. Confirma que `FIREBIRD_BACKUP_PATH` apunte al archivo `.fbk` y cambia `FIREBIRD_ROOT_PASSWORD` por una contrasena propia. La misma contrasena se usa para la instancia Firebird y la conexion del backend. El valor inicial de `FIREBIRD_IMAGE` es Firebird 3.0.13; si conoces la version de Firebird usada para crear el respaldo, ajusta la imagen a una version compatible.
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose logs -f
+```
+
+En el primer inicio, `restore-database` restaura `SAE90Empre01.fbk` como `SAE90Empre01.fdb` dentro del volumen persistente `firebird-data`. En inicios posteriores omite la restauracion si la base ya existe. Para revisar el estado usa `docker compose ps`; para detener los servicios ejecuta `docker compose down`.
+
+El volumen conserva la base restaurada aunque se eliminen los contenedores. No ejecutes `docker compose down -v` salvo que quieras eliminar tambien la base de datos del volumen y restaurarla de nuevo desde el respaldo.
